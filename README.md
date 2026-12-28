@@ -38,6 +38,10 @@ suspend fun track(url: String, username: String, password: String, assetId: Long
 
 Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees.
 
+## Asset status and commands
+
+Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
+
 ## Asset searches
 
 Use a session or an asset token with read and write access. The server gives priority to current and queued searches before looking for nearby work.

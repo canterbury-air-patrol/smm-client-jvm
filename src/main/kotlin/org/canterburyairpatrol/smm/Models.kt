@@ -27,13 +27,27 @@ data class AssetMission(
     @SerializedName("last_command") val lastCommand: AssetCommand?,
 )
 
-data class AssetCommand(
+data class AssetStatusValue(val id: Long, val name: String, val description: String?, val inop: Boolean)
+
+data class AssetStatus(val status: String, val inop: Boolean, val since: String, val notes: String?)
+
+data class CommandResponse(
+    @SerializedName("set") val respondedAt: String?,
+    val by: String?,
+    val type: String?,
+    val message: String?,
+)
+
+data class AssetCommand @JvmOverloads constructor(
     val action: String,
     @SerializedName("action_txt") val actionText: String?,
     val reason: String?,
     val issued: String?,
     val latitude: Double?,
     val longitude: Double?,
+    val id: Long? = null,
+    @SerializedName("issued_by") val issuedBy: String? = null,
+    val response: CommandResponse? = null,
 )
 
 data class Position(
