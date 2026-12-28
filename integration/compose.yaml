@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    # Keep the disposable database off the host filesystem.
+    tmpfs:
+      - /var/lib/postgresql
+    environment:
+      POSTGRES_DB: smm
+      POSTGRES_USER: smm
+      POSTGRES_PASSWORD: smm-test
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "smm", "-d", "smm", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  smm:
+    image: ${SMM_IMAGE:-canterburyairpatrol/search-management-map@sha256:9969b5d598d362bea04903a3160bed5a4d513b9d38c5647440496cd1e5da3dac}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: smm
+      DB_USER: smm
+      DB_PASS: smm-test
+      SECRET_KEY: disposable-integration-key
+      SECURE_SSL: "False"
+      # Direct uWSGI HTTP closes each connection. Tell clients not to reuse it.
+      UWSGI_ADD_HEADER: "Connection: close"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+    ports:
+      - "127.0.0.1::8080"
+    healthcheck:
+      test: ["CMD", "/code/venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/accounts/login/')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40

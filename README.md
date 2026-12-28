@@ -16,6 +16,14 @@ dependencies {
 
 Alternatively, run `./gradlew publishToMavenLocal` and enable `mavenLocal()` in the consumer. No remote release is required.
 
+## Live integration tests
+
+Run `./test-integration.sh` with Docker Compose v2 or newer, Bash, OpenSSL and JDK 17 or newer. The script starts SMM and PostGIS in a unique Compose project, publishes SMM on a random loopback port and keeps the database private. It seeds a test operator, asset, status choices and disposable device token. On exit it removes the project containers, network and database volume.
+
+The tests exercise login, asset token access, mission operations, status changes, commands, tracking, search planning and execution, map edits, timeline notes and image uploads. The HTML report is in `build/reports/tests/integrationTest/index.html`. Regular `./gradlew build` runs without Docker.
+
+The default image is pinned to the tested SMM release digest. Set `SMM_IMAGE` to test another token-capable image, for example `SMM_IMAGE=canterburyairpatrol/search-management-map:latest ./test-integration.sh`.
+
 ## Kotlin
 
 Call from a coroutine. Reuse the returned client to keep the session cookies.
