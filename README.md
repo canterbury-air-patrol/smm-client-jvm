@@ -42,6 +42,14 @@ Use `reportUserPosition(missionId, username, position)` for the signed-in user's
 
 Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
 
+## Mission lifecycle
+
+Use `createMission(name, description)` to obtain a mission ID. The description is optional. An empty creation response such as HTTP 204 returns null. Check `missions()` before retrying an uncertain submission. `missionDetails(id)` returns the mission, caller permissions and memberships.
+
+Add existing users and organizations with `addMissionMember(id, userId)` and `addMissionOrganization(id, organizationId)`. Use `setMissionMemberPermission` or `setMissionOrganizationPermission` with the mission ID, user or organization ID, a `MissionPermission` and a boolean. Only individual members can receive `ADMIN`. These methods affect the selected mission only.
+
+Administrators can call `closeMission(id)` to close the mission and release its assigned assets.
+
 ## Mission assignments
 
 - `missions()` lists all missions. Use `MissionFilter.ACTIVE` or `MissionFilter.CLOSED` to filter them.

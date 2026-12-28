@@ -51,6 +51,37 @@ internal interface Service {
     @GET("assets/assettypes/")
     suspend fun assetTypes(): AssetTypes
 
+    @FormUrlEncoded
+    @POST("mission/new/")
+    suspend fun createMission(
+        @Field("mission_name") name: String, @Field("mission_description") description: String,
+    ): Response<ResponseBody>
+
+    @GET("mission/{id}/details/")
+    suspend fun missionDetails(@Path("id") id: Long): JsonObject
+
+    @POST("mission/{id}/close/")
+    suspend fun closeMission(@Path("id") id: Long): Response<Unit>
+
+    @FormUrlEncoded
+    @POST("mission/{id}/users/")
+    suspend fun addMissionMember(@Path("id") id: Long, @Field("user") userId: Long): Response<Unit>
+
+    @FormUrlEncoded
+    @POST("mission/{id}/organizations/")
+    suspend fun addMissionOrganization(@Path("id") id: Long, @Field("organization") organizationId: Long): Response<Unit>
+
+    @PATCH("mission/{id}/users/{user}/")
+    suspend fun setMemberPermission(
+        @Path("id") id: Long, @Path("user") userId: Long, @Body change: Map<String, Boolean>,
+    )
+
+    @FormUrlEncoded
+    @POST("mission/{id}/organizations/{org}/")
+    suspend fun setOrganizationPermission(
+        @Path("id") id: Long, @Path("org") organizationId: Long, @FieldMap change: Map<String, String>,
+    ): Response<Unit>
+
     @GET("mission/list/")
     suspend fun missions(@Query("only") only: String): Missions
 

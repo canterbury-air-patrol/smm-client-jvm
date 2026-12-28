@@ -17,7 +17,43 @@ data class AssetDetails(
     val owner: String,
 )
 
-data class Mission(val id: Long, val name: String, val description: String?, val creator: String)
+data class Mission @JvmOverloads constructor(
+    val id: Long,
+    val name: String,
+    val description: String?,
+    val creator: String,
+    val started: String? = null,
+    val closed: String? = null,
+    @SerializedName("closed_by") val closedBy: String? = null,
+    val admin: Boolean = false,
+)
+
+data class MissionDetails(
+    val mission: Mission,
+    val me: String,
+    val admin: Boolean,
+    @SerializedName("can_add_users") val canAddUsers: Boolean,
+    @SerializedName("can_add_organizations") val canAddOrganizations: Boolean,
+    @SerializedName("mission_users") val members: List<MissionMember>,
+    @SerializedName("mission_organizations") val organizations: List<MissionOrganization>,
+)
+
+data class MissionMember(
+    @SerializedName("user_id") val userId: Long,
+    val user: String,
+    val permissions: MissionPermissions,
+)
+
+data class MissionOrganization(val organization: OrganizationSummary, val permissions: MissionPermissions)
+data class OrganizationSummary(val id: Long, val name: String)
+
+data class MissionPermissions(
+    val admin: Boolean,
+    @SerializedName("add_user") val addUser: Boolean,
+    @SerializedName("add_organization") val addOrganization: Boolean,
+)
+
+enum class MissionPermission { ADMIN, ADD_USER, ADD_ORGANIZATION }
 
 data class AssetMission(
     @SerializedName("mission_id") val missionId: Long?,
