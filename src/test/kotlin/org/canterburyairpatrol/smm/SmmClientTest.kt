@@ -89,4 +89,80 @@ class SmmClientTest {
     @Test fun rejectsInsecureRemoteUrl() {
         assertThrows(IllegalArgumentException::class.java) { SmmClient.withToken("http://example.org", "secret") }
     }
+
+    private fun feature(type: String, coordinates: String) = """
+        {"features":[{"id":31,"properties":{"name":"Coast"},
+          "geometry":{"type":"$type","coordinates":$coordinates}}]}
+    """
+
+    @Test fun searchLifecycle() = runBlocking {
+        reply("""{"object_url":"$base/search/31/?source=queue","distance":15,"length":900,"sweep_width":42}""")
+        reply("Success")
+        reply("Success")
+        val line = feature("LineString", "[[172,-43,300],[173,-44]]")
+        reply(line)
+        reply(line)
+        reply("Completed")
+        val offer = client.nextSearch(7, -43.0, 172.0)!!
+        assertEquals(SearchOffer(31, 15, 900, 42), offer)
+        client.queueSearch(offer.id)
+        client.queueSearch(offer.id, 7)
+        val data = client.beginSearch(offer.id, 7)!!
+        assertEquals("Coast", data.properties["name"])
+        assertEquals(listOf(Waypoint(-43.0, 172.0), Waypoint(-44.0, 173.0)), data.waypoints)
+        assertEquals(data, client.search(31))
+        client.finishSearch(31, 7)
+
+        fun checkPost(path: String, body: String) {
+            val request = server.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/smm/search/$path/", request.target)
+            assertEquals(body, request.body?.utf8().orEmpty())
+        }
+        checkPost("find/closest", "asset_id=7&latitude=-43.0&longitude=172.0")
+        checkPost("31/queue", "")
+        checkPost("31/queue", "asset=7")
+        checkPost("31/begin", "asset_id=7")
+        assertEquals("/smm/search/31/", server.takeRequest().target)
+        checkPost("31/finished", "asset_id=7")
+    }
+
+    @Test fun emptySearchResults() = runBlocking {
+        for (code in listOf(404, 204)) {
+            server.enqueue(MockResponse.Builder().code(code).build())
+            assertNull(client.nextSearch(7, 0.0, 0.0))
+        }
+        reply("""{"object_url":"/"}""")
+        assertNull(client.nextSearch(7, 0.0, 0.0))
+        reply("Unavailable")
+        assertNull(client.beginSearch(31, 7))
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertNull(client.beginSearch(31, 7))
+        reply("""{"features":[]}""")
+        assertNull(client.search(31))
+    }
+
+    @Test fun rejectsInvalidOffersAndSurfacesDeniedSearch() {
+        for (url in listOf("/search/0/", "https://other.example/search/31/", "/assets/31/", "/search/31/../")) {
+            reply("""{"object_url":"$url"}""")
+            assertThrows(InvalidResponseException::class.java) { runBlocking { client.nextSearch(7, 0.0, 0.0) } }
+        }
+        server.enqueue(MockResponse.Builder().code(403).build())
+        val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.beginSearch(31, 7) } }
+        assertEquals(403, error.status)
+    }
+
+    @Test fun preservesNestedGeometryAndRejectsMalformedCoordinates() {
+        val ring = "[[1,2],[2,3],[3,4],[1,2]]"
+        val polygon = parseSearch(feature("MultiPolygon", "[[$ring],[$ring]]"), 31)!!
+        assertEquals(8, polygon.waypoints.size)
+        assertEquals(2, (polygon.rawGeometry["coordinates"] as List<*>).size)
+        for (body in listOf(
+            feature("Point", "[181,0]"), feature("Point", "[true,0]"),
+            feature("LineString", "[[0,0]]"), feature("Polygon", "[[[1,2],[2,3],[3,4],[4,5]]]"),
+            feature("MultiPoint", "[[1,2],[3,91]]"), feature("Unknown", "[1,2]"),
+        )) {
+            assertThrows(InvalidResponseException::class.java) { parseSearch(body, 31) }
+        }
+    }
 }

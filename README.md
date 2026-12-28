@@ -38,6 +38,24 @@ suspend fun track(url: String, username: String, password: String, assetId: Long
 
 Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees.
 
+## Asset searches
+
+Use a session or an asset token with read and write access. The server gives priority to current and queued searches before looking for nearby work.
+
+```kotlin
+val offer = client.nextSearch(assetId, position.latitude, position.longitude)
+if (offer != null) {
+    val search = client.beginSearch(offer.id, assetId)
+    search?.waypoints?.forEach { println(it) }
+    // Call client.finishSearch(offer.id, assetId) once the work is complete.
+}
+```
+
+- Offer distance, length and sweep width are in metres when supplied. Discovery returns null for no suitable search (including HTTP 404).
+- Use `search(id)` to reload a search. Asset tokens may need to begin it first. Empty feature collections and unavailable assignments return null.
+- Waypoints are in GeoJSON traversal order with named latitude and longitude fields. Use `rawGeometry` for altitude, separate lines and polygon rings. The first feature's metadata is in `properties`.
+- With queue permissions, use `queueSearch(id, assetId)` for one asset or `queueSearch(id)` for its type.
+
 ## Java
 
 The methods ending in `Async` return `CompletableFuture`. For session login use `SmmClient.loginAsync(url, username, password)`. For a device, supply the raw token without a Bearer prefix.
@@ -59,6 +77,6 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Login uses Django's CSRF and session cookies. A rejected login raises `LoginException`. HTTP failures raise `SmmHttpException` with a status code. Handle I/O failures and sign in again if a session expires.
 - Token authentication is checked on the first request. Token permissions and mission assignments are controlled by SMM.
 - A null result from asset position reporting means no command was returned. An unassigned asset can receive `Continue` without the position being stored.
-- Asset mission context includes current and queued search IDs. Search acceptance, waypoints and completion are outside this initial API.
+- Asset mission context includes current and queued search IDs.
 
 The initial endpoint definitions are based on the GPLv2 SMM Android client. See LICENSE.
