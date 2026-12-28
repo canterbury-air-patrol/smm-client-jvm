@@ -42,6 +42,14 @@ Use `reportUserPosition(missionId, username, position)` for the signed-in user's
 
 Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
 
+## Mission assignments
+
+- `missions()` lists all missions. Use `MissionFilter.ACTIVE` or `MissionFilter.CLOSED` to filter them.
+- `missionAssets(missionId)` lists current assignments. Pass `includeRemoved = true` to include past assignments. Use `assetTypes()` to list asset types.
+- `addMissionAsset(missionId, assetId)` assigns an asset. `removeMissionAsset(missionId, assetId)` ends the assignment.
+- Assignment statuses have their own catalog. Use `missionAssetStatusValues()` and `setMissionAssetStatus(missionId, assetId, valueId, notes)`.
+- `setAssetCommand(missionId, assetId, command, reason, point)` issues a command by code. Supply a `Waypoint(latitude, longitude)` for commands that require a destination and omit it otherwise.
+
 ## Asset searches
 
 Use a session or an asset token with read and write access. The server gives priority to current and queued searches before looking for nearby work.

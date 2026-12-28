@@ -1,6 +1,7 @@
 package org.canterburyairpatrol.smm
 
 import com.google.gson.JsonObject
+import com.google.gson.annotations.SerializedName
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -8,6 +9,9 @@ import retrofit2.http.*
 internal data class Assets(val assets: List<Asset>?)
 internal data class Missions(val missions: List<Mission>?)
 
+internal data class AssetTypes(@SerializedName("asset_types") val types: List<AssetType>?)
+internal data class MissionAssets(val assets: List<MissionAsset>?)
+internal data class MissionStatusValues(val values: List<MissionAssetStatusValue>?)
 internal data class StatusValues(val values: List<AssetStatusValue>?)
 
 internal interface Service {
@@ -43,8 +47,44 @@ internal interface Service {
     @GET("assets/{id}/mission/")
     suspend fun assetMission(@Path("id") id: Long): AssetMission
 
-    @GET("mission/list/?only=active")
-    suspend fun activeMissions(): Missions
+    @GET("assets/assettypes/")
+    suspend fun assetTypes(): AssetTypes
+
+    @GET("mission/list/")
+    suspend fun missions(@Query("only") only: String): Missions
+
+    @GET("mission/{id}/assets/")
+    suspend fun missionAssets(@Path("id") id: Long, @Query("include_removed") includeRemoved: Boolean): MissionAssets
+
+    @FormUrlEncoded
+    @POST("mission/{id}/assets/")
+    suspend fun addMissionAsset(@Path("id") id: Long, @Field("asset") assetId: Long): Response<Unit>
+
+    @DELETE("mission/{id}/assets/{asset}/")
+    suspend fun removeMissionAsset(@Path("id") id: Long, @Path("asset") assetId: Long)
+
+    @GET("mission/asset/status/values/")
+    suspend fun missionAssetStatusValues(): MissionStatusValues
+
+    @FormUrlEncoded
+    @POST("mission/{id}/assets/{asset}/status/")
+    suspend fun setMissionAssetStatus(
+        @Path("id") id: Long,
+        @Path("asset") assetId: Long,
+        @Field("value_id") valueId: Long,
+        @Field("notes") notes: String,
+    )
+
+    @FormUrlEncoded
+    @POST("mission/{id}/assets/command/set/")
+    suspend fun setAssetCommand(
+        @Path("id") id: Long,
+        @Field("asset") assetId: Long,
+        @Field("command") command: String,
+        @Field("reason") reason: String,
+        @Field("latitude") latitude: Double?,
+        @Field("longitude") longitude: Double?,
+    )
 
     @FormUrlEncoded
     @POST("data/assets/{id}/position/add/")

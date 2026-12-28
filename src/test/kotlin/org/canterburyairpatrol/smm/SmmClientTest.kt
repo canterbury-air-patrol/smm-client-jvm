@@ -205,4 +205,59 @@ class SmmClientTest {
         reply("""{"command":{"action":"G","latitude":91,"longitude":0}}""")
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.assetCommand(7) } }
     }
+
+    @Test fun listsMissionsAndAssignmentStatuses() = runBlocking {
+        reply("""{"asset_types":[{"id":1,"name":"Plane"}]}""")
+        reply("""{"missions":[]}""")
+        reply("""{"missions":[]}""")
+        reply("""{"assets":[{"id":7,"name":"A","status":{"status":"Searching","since":"11:00"}}]}""")
+        reply("""{"values":[{"id":8,"name":"Searching"}]}""")
+        assertEquals("Plane", client.assetTypes().single().name)
+        assertTrue(client.missions().isEmpty())
+        assertTrue(client.missions(MissionFilter.CLOSED).isEmpty())
+        val assignment = client.missionAssets(5, includeRemoved = true).single()
+        assertEquals(client.missionAssetStatusValues().single().name, assignment.status?.status)
+        for (path in listOf(
+            "assets/assettypes/", "mission/list/?only=all", "mission/list/?only=closed",
+            "mission/5/assets/?include_removed=true", "mission/asset/status/values/",
+        )) assertEquals("/smm/$path", server.takeRequest().target)
+    }
+
+    @Test fun managesAssignmentsWithoutFollowingRedirects() = runBlocking {
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/mission/5/details/").build())
+        reply("Okay")
+        reply("Okay")
+        client.addMissionAsset(5, 7)
+        client.setMissionAssetStatus(5, 7, 8, "Ready")
+        client.setAssetCommand(5, 7, "G", "Investigate", Waypoint(-43.0, 172.0))
+        val add = server.takeRequest()
+        assertEquals("/smm/mission/5/assets/", add.target)
+        assertEquals("asset=7", add.body!!.utf8())
+        val status = server.takeRequest()
+        assertEquals("/smm/mission/5/assets/7/status/", status.target)
+        assertEquals("value_id=8&notes=Ready", status.body!!.utf8())
+        val command = server.takeRequest()
+        assertEquals("/smm/mission/5/assets/command/set/", command.target)
+        assertEquals("asset=7&command=G&reason=Investigate&latitude=-43.0&longitude=172.0", command.body!!.utf8())
+    }
+
+    @Test fun assignmentLoginRedirectIsAnError() {
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/accounts/login/").build())
+        val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.addMissionAsset(5, 7) } }
+        assertEquals(302, error.status)
+    }
+
+    @Test fun removalUsesSessionCsrf() = runBlocking {
+        server.enqueue(MockResponse.Builder().addHeader("Set-Cookie", "csrftoken=a; Path=/").build())
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Set-Cookie", "sessionid=b; Path=/").build())
+        reply("")
+        val session = SmmClient.login(base, "user", "pass")
+        session.removeMissionAsset(5, 7)
+        server.takeRequest()
+        server.takeRequest()
+        val removal = server.takeRequest()
+        assertEquals("DELETE", removal.method)
+        assertEquals("/smm/mission/5/assets/7/", removal.target)
+        assertEquals("a", removal.headers["X-CSRFToken"])
+    }
 }
