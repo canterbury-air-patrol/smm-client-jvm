@@ -14,6 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.io.IOException
 import java.net.CookieManager
+import java.time.Instant
 
 class SmmHttpException(val status: Int) : IOException("SMM returned HTTP $status")
 class LoginException : IOException("SMM login did not establish a session")
@@ -452,4 +453,61 @@ class SmmClient private constructor(private val service: Service) {
     fun reportAssetPositionAsync(id: Long, position: Position) = asyncCall { reportAssetPosition(id, position) }
     fun reportUserPositionAsync(missionId: Long, username: String, position: Position) =
         asyncCall { reportUserPosition(missionId, username, position) }.thenAccept { }
+
+    @JvmSynthetic
+    suspend fun missionTimeline(missionId: Long, filter: TimelineFilter = TimelineFilter()) = request {
+        val data = service.missionTimeline(missionId, filter.parameters())
+        val record = data["mission"] as? JsonObject ?: throw InvalidResponseException("Missing timeline mission")
+        val mission = gson.fromJson(record, Mission::class.java)
+        if (mission.id != missionId || record.string("name") == null || record.string("creator") == null) {
+            throw InvalidResponseException("Invalid timeline mission")
+        }
+        MissionTimeline(mission, data.timelineEntries())
+    }
+
+    @JvmSynthetic
+    suspend fun addTimelineEntry(
+        missionId: Long, message: String, url: String? = null, timestamp: Instant? = null,
+    ) = request {
+        require(message.isNotBlank()) { "Timeline message is required" }
+        val response = service.addTimelineEntry(missionId, message, url, timestamp?.toString())
+        if (response.textOrNull() != "Done") throw InvalidResponseException("Timeline entry was not confirmed")
+    }
+
+    /** Null fields are unchanged. Supply an empty URL to clear the link. */
+    @JvmSynthetic
+    suspend fun updateTimelineEntry(
+        missionId: Long, entryId: Long, message: String? = null, url: String? = null, timestamp: Instant? = null,
+    ) = request {
+        require(message == null || message.isNotBlank()) { "Timeline message cannot be blank" }
+        val fields = buildMap {
+            message?.let { put("message", it) }
+            url?.let { put("url", it) }
+            timestamp?.let { put("timestamp", it.toString()) }
+        }
+        require(fields.isNotEmpty()) { "Supply at least one timeline change" }
+        val result = service.updateTimelineEntry(missionId, entryId, fields)
+        if (result.string("status") != "updated") throw InvalidResponseException("Timeline update was not confirmed")
+    }
+
+    @JvmSynthetic
+    suspend fun deleteTimelineEntry(missionId: Long, entryId: Long) = request {
+        service.deleteTimelineEntry(missionId, entryId)
+    }
+
+    @JvmOverloads
+    fun missionTimelineAsync(missionId: Long, filter: TimelineFilter = TimelineFilter()) =
+        asyncCall { missionTimeline(missionId, filter) }
+
+    @JvmOverloads
+    fun addTimelineEntryAsync(missionId: Long, message: String, url: String? = null, timestamp: Instant? = null) =
+        asyncCall { addTimelineEntry(missionId, message, url, timestamp) }.thenAccept { }
+
+    @JvmOverloads
+    fun updateTimelineEntryAsync(
+        missionId: Long, entryId: Long, message: String?, url: String? = null, timestamp: Instant? = null,
+    ) = asyncCall { updateTimelineEntry(missionId, entryId, message, url, timestamp) }.thenAccept { }
+
+    fun deleteTimelineEntryAsync(missionId: Long, entryId: Long) =
+        asyncCall { deleteTimelineEntry(missionId, entryId) }.thenAccept { }
 }

@@ -237,4 +237,22 @@ internal interface Service {
 
     @PATCH("image/{id}/priority/")
     suspend fun setImagePriority(@Path("id") id: Long, @Body body: Map<String, Boolean>)
+
+    @GET("mission/{id}/timeline/")
+    suspend fun missionTimeline(@Path("id") id: Long, @QueryMap filters: Map<String, String>): JsonObject
+
+    @FormUrlEncoded
+    @POST("mission/{id}/timeline/")
+    suspend fun addTimelineEntry(
+        @Path("id") id: Long, @Field("message") message: String,
+        @Field("url") url: String?, @Field("timestamp") timestamp: String?,
+    ): Response<ResponseBody>
+
+    @PATCH("mission/{id}/timeline/{entry}/")
+    suspend fun updateTimelineEntry(
+        @Path("id") id: Long, @Path("entry") entryId: Long, @Body fields: Map<String, String>,
+    ): JsonObject
+
+    @DELETE("mission/{id}/timeline/{entry}/")
+    suspend fun deleteTimelineEntry(@Path("id") id: Long, @Path("entry") entryId: Long)
 }

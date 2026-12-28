@@ -65,4 +65,23 @@ public class JavaClientTest {
             assertEquals(31L, saved.getId());
         }
     }
+
+    @Test public void respondsAndReadsTimeline() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.start();
+            server.enqueue(new MockResponse.Builder().body("""
+                {"command":{"id":7,"action":"RTL","response":{"type":"ACK","set":"12:00"}}}
+                """).build());
+            server.enqueue(new MockResponse.Builder().body("Done").build());
+            server.enqueue(new MockResponse.Builder().body("""
+                {"mission":{"id":5,"name":"Coast","creator":"Sam"},"timeline":[]}
+                """).build());
+            SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
+            AssetCommand command = client.respondToAssetCommandAsync(3, 7, "ACK").get(5, TimeUnit.SECONDS);
+            assertTrue(command.getHasResponse());
+            client.addTimelineEntryAsync(5, "Returning").get(5, TimeUnit.SECONDS);
+            MissionTimeline timeline = client.missionTimelineAsync(5).get(5, TimeUnit.SECONDS);
+            assertTrue(timeline.getEntries().isEmpty());
+        }
+    }
 }

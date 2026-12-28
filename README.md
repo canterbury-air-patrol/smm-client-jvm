@@ -56,6 +56,22 @@ if (command != null && !command.hasResponse) {
 
 Use a response type agreed with your team (up to ten characters). SMM stores the first response and returns the latest command. Compare IDs before displaying a reply. The response timestamp determines `hasResponse`.
 
+## Mission timeline
+
+```kotlin
+client.addTimelineEntry(missionId, "Crew reached the river crossing")
+val filter = TimelineFilter(action = "usr", order = TimelineOrder.ASC)
+val timeline = client.missionTimeline(missionId, filter)
+for (entry in timeline.entries) {
+    println("${entry.timestamp} ${entry.creator} ${entry.message}")
+}
+```
+
+- Omit the filter for newest first. `TimelineFilter` supports inclusive `start` and `end` instants, username (`user`), action code or label, message or URL text (`query`), and order. Use `acs` for commands sent, `acr` for replies and `mas` for assignment status changes.
+- Supply an optional URL and `Instant` to `addTimelineEntry`. SMM uses server time by default and confirms creation without returning an ID. Reload the timeline to obtain entry IDs.
+- Check `entry.canEdit` before offering edits or deletion. On an open mission, the author or a mission administrator can change manual entries. Use `updateTimelineEntry(missionId, entry.id, message = "Corrected note")` or `deleteTimelineEntry(missionId, entry.id)`. Omitted fields stay unchanged. Pass `url = ""` to clear a link.
+- Java callers can use `missionTimelineAsync(missionId)`, `addTimelineEntryAsync`, `updateTimelineEntryAsync` and `deleteTimelineEntryAsync`.
+
 ## Mission lifecycle
 
 Use `SmmClient.withToken(url, rawToken)` for token authentication and `tokenInfo()` to inspect the grant. Server versions that restrict mission creation and listing to sessions return HTTP 403 for those token requests. Use `SmmClient.login` on those versions. The client never silently switches authentication methods. Search previews require read access to the drawing’s mission, and saving also requires write access and mission membership.
