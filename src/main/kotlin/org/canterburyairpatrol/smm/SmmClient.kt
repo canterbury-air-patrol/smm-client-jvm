@@ -19,7 +19,7 @@ class SmmHttpException(val status: Int) : IOException("SMM returned HTTP $status
 class LoginException : IOException("SMM login did not establish a session")
 class InvalidResponseException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
-private suspend fun <T> request(block: suspend () -> T): T = try {
+internal suspend fun <T> request(block: suspend () -> T): T = try {
     block()
 } catch (e: HttpException) {
     throw SmmHttpException(e.code())
@@ -59,10 +59,12 @@ private fun Response<ResponseBody>.textOrNull(): String? {
     return body()?.use { it.string().trim() }
 }
 
-private fun <T> asyncCall(block: suspend () -> T) =
+internal fun <T> asyncCall(block: suspend () -> T) =
     CoroutineScope(Dispatchers.Default).future { block() }
 
 class SmmClient private constructor(private val service: Service) {
+    val maps = MissionMaps(service)
+
     companion object {
         private fun service(url: String, cookies: CookieManager?, token: String?): Service {
             val base = url.toHttpUrl()

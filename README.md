@@ -92,3 +92,11 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Asset mission context includes current and queued search IDs.
 
 The initial endpoint definitions are based on the GPLv2 SMM Android client. See LICENSE.
+
+## Mission maps
+
+Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list.
+
+Each `MapFeature` exposes its ID, label, geometry type, ordered waypoints, properties and raw geometry. Use `client.maps.feature(id)` for a single user-drawn feature. Search and position IDs belong to separate resources.
+
+Use `assetHistory(missionId, assetId)` and `userHistory(missionId, username)` on `client.maps` for tracks in server order. Supply an optional `Instant` to fetch samples strictly after that time. Java callers use `client.getMaps().layerAsync(missionId, MapLayer.LINES)` and the equivalent async methods.
