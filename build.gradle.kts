@@ -31,3 +31,18 @@ publishing {
         create<MavenPublication>("client") { from(components["java"]) }
     }
 }
+
+tasks.test {
+    exclude("**/SmmIntegrationTest.class")
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Exercise the disposable SMM server started by test-integration.sh"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    include("**/SmmIntegrationTest.class")
+    // A new server and database are provisioned for every run.
+    outputs.upToDateWhen { false }
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+}
