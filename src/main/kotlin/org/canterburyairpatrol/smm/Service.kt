@@ -45,6 +45,23 @@ internal interface Service {
     @GET("assets/{id}/command/")
     suspend fun assetCommand(@Path("id") id: Long): JsonObject
 
+    @FormUrlEncoded
+    @POST("assets/{id}/command/")
+    suspend fun respondToAssetCommand(
+        @Path("id") assetId: Long,
+        @Field("command_id") commandId: Long,
+        @Field("type") type: String,
+        @Field("message") message: String,
+    ): JsonObject
+
+    @GET("mission/{id}/assets/command/set/")
+    suspend fun assetCommandOptions(@Path("id") missionId: Long): JsonObject
+
+    @GET("mission/{id}/assets/{asset}/status/")
+    suspend fun missionAssetStatus(
+        @Path("id") missionId: Long, @Path("asset") assetId: Long,
+    ): Response<ResponseBody>
+
     @GET("assets/{id}/mission/")
     suspend fun assetMission(@Path("id") id: Long): AssetMission
 

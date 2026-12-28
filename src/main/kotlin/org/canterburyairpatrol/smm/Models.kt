@@ -67,6 +67,15 @@ data class AssetStatusValue(val id: Long, val name: String, val description: Str
 
 data class AssetStatus(val status: String, val inop: Boolean, val since: String, val notes: String?)
 
+data class CommandTarget(val id: Long, val name: String)
+data class CommandChoice(val value: String, val label: String)
+
+data class AssetCommandOptions(
+    val assets: List<CommandTarget>,
+    val commands: List<CommandChoice>,
+    @SerializedName("requires_position") val requiresPosition: List<String>,
+)
+
 data class CommandResponse(
     @SerializedName("set") val respondedAt: String?,
     val by: String?,
@@ -84,7 +93,9 @@ data class AssetCommand @JvmOverloads constructor(
     val id: Long? = null,
     @SerializedName("issued_by") val issuedBy: String? = null,
     val response: CommandResponse? = null,
-)
+) {
+    val hasResponse: Boolean get() = response?.respondedAt != null
+}
 
 data class Position(
     val latitude: Double,

@@ -260,4 +260,46 @@ class SmmClientTest {
         assertEquals("/smm/mission/5/assets/7/", removal.target)
         assertEquals("a", removal.headers["X-CSRFToken"])
     }
+
+    @Test fun commandOptionsAndReplyUseServerCodesAndCommandId() = runBlocking {
+        reply("""{"assets":[{"id":7,"name":"Aircraft"}],"commands":[{"value":"GOTO","label":"Goto position"}],
+            "requires_position":["GOTO"]}""")
+        val options = client.assetCommandOptions(5)
+        assertEquals("/smm/mission/5/assets/command/set/", server.takeRequest().target)
+        assertEquals(options.commands.single().value, options.requiresPosition.single())
+        reply("""{"command":{"id":11,"action":"GOTO","response":{"set":null}}}""")
+        val current = client.assetCommand(options.assets.single().id)!!
+        assertFalse(current.hasResponse)
+        server.takeRequest()
+        reply("""{"command":{"id":11,"action":"GOTO","response":{"set":"12:00","type":"ACK","by":"Lee"}}}""")
+        val result = client.respondToAssetCommand(7, current.id!!, "ACK", "Received & understood")!!
+        assertTrue(result.hasResponse)
+        assertEquals("Lee", result.response?.by)
+        val post = server.takeRequest()
+        assertEquals("POST", post.method)
+        assertEquals("/smm/assets/7/command/", post.target)
+        assertEquals("command_id=11&type=ACK&message=Received+%26+understood", post.body!!.utf8())
+        assertEquals("Bearer secret", post.headers["Authorization"])
+        reply("""{"command":{"id":12,"action":"RTL"}}""")
+        val newer = client.respondToAssetCommand(7, 11, "ACK")!!
+        assertEquals(12L, newer.id)
+        assertFalse(newer.hasResponse)
+    }
+
+    @Test fun readsAssignmentStatusAndDistinguishesPermissionFailure() {
+        reply("""{"status":{"status":"Searching","status_description":"On task","since":"11:00","notes":null}}""")
+        val status = runBlocking { client.missionAssetStatus(5, 7) }
+        assertEquals(MissionAssetStatus("Searching", "On task", "11:00", null), status)
+        assertEquals("/smm/mission/5/assets/7/status/", server.takeRequest().target)
+        server.enqueue(MockResponse.Builder().code(404).body("""{"code":"not_found"}""").build())
+        assertNull(runBlocking { client.missionAssetStatus(5, 7) })
+        server.enqueue(MockResponse.Builder().code(403).build())
+        val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.missionAssetStatus(5, 7) } }
+        assertEquals(403, error.status)
+        reply("""{"status":{}}""")
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.missionAssetStatus(5, 7) } }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { client.respondToAssetCommand(7, 11, "too-long-for-smm") }
+        }
+    }
 }

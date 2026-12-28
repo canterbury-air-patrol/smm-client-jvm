@@ -166,12 +166,51 @@ class SmmClient private constructor(private val service: Service) {
         service.setAssetStatus(id, valueId, notes)
     }
 
-    @JvmSynthetic
-    suspend fun assetCommand(id: Long): AssetCommand? = request {
-        val data = service.assetCommand(id)
-        if (data.size() == 0) return@request null
+    private fun currentCommand(data: JsonObject): AssetCommand? {
+        if (data.size() == 0) return null
         val command = data["command"] as? JsonObject ?: throw InvalidResponseException("Missing command")
-        gson.fromJson(command, AssetCommand::class.java)
+        return gson.fromJson(command, AssetCommand::class.java)
+    }
+
+    @JvmSynthetic
+    suspend fun assetCommand(id: Long) = request { currentCommand(service.assetCommand(id)) }
+
+    /** SMM records the first response and returns the asset's current command, possibly a newer one. */
+    @JvmSynthetic
+    suspend fun respondToAssetCommand(
+        assetId: Long, commandId: Long, type: String, message: String = "",
+    ) = request {
+        require(commandId > 0) { "Expected a command ID" }
+        require(type.isNotBlank() && type.codePointCount(0, type.length) <= 10) {
+            "Response type must contain 1 to 10 characters"
+        }
+        currentCommand(service.respondToAssetCommand(assetId, commandId, type, message))
+    }
+
+    @JvmSynthetic
+    suspend fun assetCommandOptions(missionId: Long): AssetCommandOptions = request {
+        val data = service.assetCommandOptions(missionId)
+        for (key in listOf("assets", "commands", "requires_position")) {
+            if (data[key] !is JsonArray) throw InvalidResponseException("Missing $key")
+        }
+        gson.fromJson(data, AssetCommandOptions::class.java)
+    }
+
+    @JvmSynthetic
+    suspend fun missionAssetStatus(missionId: Long, assetId: Long): MissionAssetStatus? = request {
+        val response = service.missionAssetStatus(missionId, assetId)
+        // Token middleware uses the same 404 for an unset status and an unavailable assignment.
+        if (response.code() == 404) {
+            response.errorBody()?.close()
+            return@request null
+        }
+        val body = response.textOrNull() ?: throw InvalidResponseException("Missing mission asset status")
+        val data = JsonParser.parseString(body) as? JsonObject
+        val status = data?.get("status") as? JsonObject
+        if (status?.string("status") == null || status.string("since") == null) {
+            throw InvalidResponseException("Invalid mission asset status")
+        }
+        gson.fromJson(status, MissionAssetStatus::class.java)
     }
 
     @JvmSynthetic
@@ -370,6 +409,11 @@ class SmmClient private constructor(private val service: Service) {
     fun assetStatusAsync(id: Long) = asyncCall { assetStatus(id) }
     fun setAssetStatusAsync(id: Long, valueId: Long, notes: String) =
         asyncCall { setAssetStatus(id, valueId, notes) }.thenAccept { }
+    @JvmOverloads
+    fun respondToAssetCommandAsync(assetId: Long, commandId: Long, type: String, message: String = "") =
+        asyncCall { respondToAssetCommand(assetId, commandId, type, message) }
+    fun assetCommandOptionsAsync(missionId: Long) = asyncCall { assetCommandOptions(missionId) }
+    fun missionAssetStatusAsync(missionId: Long, assetId: Long) = asyncCall { missionAssetStatus(missionId, assetId) }
     fun assetCommandAsync(id: Long) = asyncCall { assetCommand(id) }
     fun assetMissionAsync(id: Long) = asyncCall { assetMission(id) }
     fun assetTypesAsync() = asyncCall { assetTypes() }
