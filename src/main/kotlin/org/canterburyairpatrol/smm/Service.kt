@@ -138,6 +138,29 @@ internal interface Service {
         @Field("longitude") longitude: Double,
     ): Response<ResponseBody>
 
+    @GET("search/{pattern}/")
+    suspend fun previewSearch(
+        @Path("pattern", encoded = true) pattern: String, @QueryMap fields: Map<String, String>,
+    ): ResponseBody
+
+    @FormUrlEncoded
+    @POST("search/{pattern}/")
+    suspend fun createSearch(
+        @Path("pattern", encoded = true) pattern: String,
+        @FieldMap fields: Map<String, String>,
+        @Header("Idempotency-Key") idempotencyKey: String?,
+    ): Response<ResponseBody>
+
+    @DELETE("search/{id}/queue/")
+    suspend fun unqueueSearch(@Path("id") id: Long)
+
+    @FormUrlEncoded
+    @POST("search/{id}/abandon/")
+    suspend fun abandonSearch(@Path("id") id: Long, @Field("reason") reason: String)
+
+    @DELETE("search/{id}/")
+    suspend fun deleteSearch(@Path("id") id: Long)
+
     @GET("search/{id}/")
     suspend fun search(@Path("id") id: Long): ResponseBody
 

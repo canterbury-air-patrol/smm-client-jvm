@@ -44,6 +44,8 @@ Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(
 
 ## Mission lifecycle
 
+Use `SmmClient.withToken(url, rawToken)` for token authentication and `tokenInfo()` to inspect the grant. Server versions that restrict mission creation and listing to sessions return HTTP 403 for those token requests. Use `SmmClient.login` on those versions. The client never silently switches authentication methods. Search previews require read access to the drawing’s mission, and saving also requires write access and mission membership.
+
 Use `createMission(name, description)` to obtain a mission ID. The description is optional. An empty creation response such as HTTP 204 returns null. Check `missions()` before retrying an uncertain submission. `missionDetails(id)` returns the mission, caller permissions and memberships.
 
 Add existing users and organizations with `addMissionMember(id, userId)` and `addMissionOrganization(id, organizationId)`. Use `setMissionMemberPermission` or `setMissionOrganizationPermission` with the mission ID, user or organization ID, a `MissionPermission` and a boolean. Only individual members can receive `ADMIN`. These methods affect the selected mission only.
@@ -57,6 +59,35 @@ Administrators can call `closeMission(id)` to close the mission and release its 
 - `addMissionAsset(missionId, assetId)` assigns an asset. `removeMissionAsset(missionId, assetId)` ends the assignment.
 - Assignment statuses have their own catalog. Use `missionAssetStatusValues()` and `setMissionAssetStatus(missionId, assetId, valueId, notes)`.
 - `setAssetCommand(missionId, assetId, command, reason, point)` issues a command by code. Supply a `Waypoint(latitude, longitude)` for commands that require a destination and omit it otherwise.
+
+## Planning searches
+
+The source drawing determines the mission. Use its current ID and an existing asset type ID. All distances are in metres.
+
+| Source | SearchPlan factory |
+| --- | --- |
+| Waypoint | `sector(waypointId, assetTypeId, sweepWidth)` |
+| Waypoint | `expandingBox(waypointId, assetTypeId, sweepWidth, iterations, firstBearing)` |
+| Line | `trackline(lineId, assetTypeId, sweepWidth)` |
+| Line | `shoreline(lineId, assetTypeId, sweepWidth)` |
+| Line | `creepingLineTrack(lineId, assetTypeId, sweepWidth, width)` |
+| Polygon | `creepingLinePolygon(polygonId, assetTypeId, sweepWidth)` |
+
+```kotlin
+val plan = SearchPlan.expandingBox(waypointId, assetTypeId, sweepWidth = 100, iterations = 4)
+val preview = client.previewSearch(plan) // No search is saved.
+println(preview.waypoints)
+
+// After reviewing the preview, save the plan and queue it for its asset type.
+val saved = client.createSearch(plan, idempotencyKey = requestKey)
+if (saved != null) client.queueSearch(saved.id)
+```
+
+The first bearing defaults to zero degrees. The optional idempotency key identifies one creation request. Generate a fresh key for each intended search and reuse it for retries of the same plan on servers supporting this header. HTTP 204 returns null. Check the mission search layers before resubmitting an uncertain request.
+
+- `unqueueSearch(id)` removes a queued search from the queue.
+- `abandonSearch(id, reason)` issues a command to release the asset conducting a search. Supply a nonblank reason.
+- `deleteSearch(id)` removes a search when its state permits deletion.
 
 ## Asset searches
 
