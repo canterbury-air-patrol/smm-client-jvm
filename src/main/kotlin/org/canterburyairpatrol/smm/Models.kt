@@ -1,0 +1,66 @@
+package org.canterburyairpatrol.smm
+
+import com.google.gson.annotations.SerializedName
+
+data class Asset(
+    val id: Long,
+    val name: String,
+    @SerializedName("type_id") val typeId: Long,
+    @SerializedName("type_name") val typeName: String,
+    val owner: String,
+)
+
+data class AssetDetails(
+    @SerializedName("asset_id") val assetId: Long,
+    val name: String,
+    @SerializedName("asset_type") val assetType: String,
+    val owner: String,
+)
+
+data class Mission(val id: Long, val name: String, val description: String?, val creator: String)
+
+data class AssetMission(
+    @SerializedName("mission_id") val missionId: Long?,
+    @SerializedName("mission_name") val missionName: String?,
+    @SerializedName("current_search_id") val currentSearchId: Long?,
+    @SerializedName("queued_search_id") val queuedSearchId: Long?,
+    @SerializedName("last_command") val lastCommand: AssetCommand?,
+)
+
+data class AssetCommand(
+    val action: String,
+    @SerializedName("action_txt") val actionText: String?,
+    val reason: String?,
+    val issued: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+)
+
+data class Position(
+    val latitude: Double,
+    val longitude: Double,
+    val altitude: Double,
+    val heading: Int,
+    val fix: Int,
+) {
+    init {
+        require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
+        require(altitude.isFinite())
+    }
+
+    internal fun fields() = mapOf(
+        "lat" to latitude.toString(), "lon" to longitude.toString(),
+        "alt" to altitude.toString(), "heading" to heading.toString(), "fix" to fix.toString(),
+    )
+}
+
+data class TokenInfo(
+    @SerializedName("scope_type") val scopeType: String,
+    @SerializedName("organization_id") val organizationId: Long?,
+    @SerializedName("asset_id") val assetId: Long?,
+    @SerializedName("mission_id") val missionId: Long?,
+    @SerializedName("can_read") val canRead: Boolean,
+    @SerializedName("can_write") val canWrite: Boolean,
+    @SerializedName("can_admin") val canAdmin: Boolean,
+    val expires: String?,
+)
