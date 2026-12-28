@@ -78,3 +78,25 @@ data class TokenInfo(
     @SerializedName("can_admin") val canAdmin: Boolean,
     val expires: String?,
 )
+
+enum class MissionFilter { ALL, ACTIVE, CLOSED }
+
+data class AssetType(val id: Long, val name: String)
+
+data class MissionAsset(
+    val id: Long,
+    val name: String,
+    @SerializedName("type_id") val typeId: Long?,
+    @SerializedName("type_name") val typeName: String?,
+    @SerializedName("icon_url") val iconUrl: String?,
+    val status: MissionAssetStatus?,
+)
+
+data class MissionAssetStatus(
+    val status: String,
+    @SerializedName("status_description") val description: String?,
+    val since: String,
+    val notes: String?,
+)
+
+data class MissionAssetStatusValue(val id: Long, val name: String, val description: String?)

@@ -80,7 +80,7 @@ class SmmClient private constructor(private val service: Service) {
                 }
                 if (token != null) {
                     builder.header("Authorization", "Bearer $token")
-                } else if (original.method == "POST") {
+                } else if (original.method == "POST" || original.method == "DELETE") {
                     val csrf = cookies!!.cookieStore.get(original.url.toUri()).firstOrNull { it.name == "csrftoken" }
                         ?: throw IOException("Missing SMM CSRF cookie")
                     builder.header("X-CSRFToken", csrf.value)
@@ -166,8 +166,56 @@ class SmmClient private constructor(private val service: Service) {
     suspend fun assetMission(id: Long) = request { service.assetMission(id) }
 
     @JvmSynthetic
-    suspend fun activeMissions() = request {
-        service.activeMissions().missions ?: throw InvalidResponseException("Missing missions")
+    suspend fun assetTypes() = request {
+        service.assetTypes().types ?: throw InvalidResponseException("Missing asset types")
+    }
+
+    @JvmSynthetic
+    suspend fun activeMissions() = missions(MissionFilter.ACTIVE)
+
+    @JvmSynthetic
+    suspend fun missions(only: MissionFilter = MissionFilter.ALL) = request {
+        service.missions(only.name.lowercase()).missions ?: throw InvalidResponseException("Missing missions")
+    }
+
+    @JvmSynthetic
+    suspend fun missionAssets(missionId: Long, includeRemoved: Boolean = false) = request {
+        service.missionAssets(missionId, includeRemoved).assets ?: throw InvalidResponseException("Missing mission assets")
+    }
+
+    @JvmSynthetic
+    suspend fun addMissionAsset(missionId: Long, assetId: Long) = request {
+        val response = service.addMissionAsset(missionId, assetId)
+        response.errorBody()?.close()
+        // Django redirects to the mission details page after a successful form submission.
+        val location = response.headers()["Location"]
+        val details = response.raw().request.url.resolve("../details/")?.encodedPath
+        val assigned = response.code() == 302 && location != null &&
+            (location == "/mission/$missionId/details/" || location == details)
+        if (!response.isSuccessful && !assigned) throw SmmHttpException(response.code())
+    }
+
+    @JvmSynthetic
+    suspend fun removeMissionAsset(missionId: Long, assetId: Long) = request {
+        service.removeMissionAsset(missionId, assetId)
+    }
+
+    @JvmSynthetic
+    suspend fun missionAssetStatusValues() = request {
+        service.missionAssetStatusValues().values ?: throw InvalidResponseException("Missing mission status values")
+    }
+
+    @JvmSynthetic
+    suspend fun setMissionAssetStatus(missionId: Long, assetId: Long, valueId: Long, notes: String) = request {
+        service.setMissionAssetStatus(missionId, assetId, valueId, notes)
+    }
+
+    @JvmSynthetic
+    suspend fun setAssetCommand(
+        missionId: Long, assetId: Long, command: String, reason: String, point: Waypoint? = null,
+    ) = request {
+        require(point == null || (point.latitude in -90.0..90.0 && point.longitude in -180.0..180.0))
+        service.setAssetCommand(missionId, assetId, command, reason, point?.latitude, point?.longitude)
     }
 
     @JvmSynthetic
@@ -237,6 +285,24 @@ class SmmClient private constructor(private val service: Service) {
         asyncCall { setAssetStatus(id, valueId, notes) }.thenAccept { }
     fun assetCommandAsync(id: Long) = asyncCall { assetCommand(id) }
     fun assetMissionAsync(id: Long) = asyncCall { assetMission(id) }
+    fun assetTypesAsync() = asyncCall { assetTypes() }
+    @JvmOverloads
+    fun missionsAsync(only: MissionFilter = MissionFilter.ALL) = asyncCall { missions(only) }
+    @JvmOverloads
+    fun missionAssetsAsync(missionId: Long, includeRemoved: Boolean = false) =
+        asyncCall { missionAssets(missionId, includeRemoved) }
+    fun addMissionAssetAsync(missionId: Long, assetId: Long) =
+        asyncCall { addMissionAsset(missionId, assetId) }.thenAccept { }
+    fun removeMissionAssetAsync(missionId: Long, assetId: Long) =
+        asyncCall { removeMissionAsset(missionId, assetId) }.thenAccept { }
+    fun missionAssetStatusValuesAsync() = asyncCall { missionAssetStatusValues() }
+    fun setMissionAssetStatusAsync(missionId: Long, assetId: Long, valueId: Long, notes: String) =
+        asyncCall { setMissionAssetStatus(missionId, assetId, valueId, notes) }.thenAccept { }
+    @JvmOverloads
+    fun setAssetCommandAsync(
+        missionId: Long, assetId: Long, command: String, reason: String, point: Waypoint? = null,
+    ) = asyncCall { setAssetCommand(missionId, assetId, command, reason, point) }.thenAccept { }
+
     fun activeMissionsAsync() = asyncCall { activeMissions() }
     fun reportAssetPositionAsync(id: Long, position: Position) = asyncCall { reportAssetPosition(id, position) }
     fun reportUserPositionAsync(missionId: Long, username: String, position: Position) =
