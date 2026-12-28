@@ -41,4 +41,27 @@ internal interface Service {
         @Path("user") user: String,
         @FieldMap fields: Map<String, String>,
     )
+
+    @FormUrlEncoded
+    @POST("search/find/closest/")
+    suspend fun nextSearch(
+        @Field("asset_id") assetId: Long,
+        @Field("latitude") latitude: Double,
+        @Field("longitude") longitude: Double,
+    ): Response<ResponseBody>
+
+    @GET("search/{id}/")
+    suspend fun search(@Path("id") id: Long): ResponseBody
+
+    @FormUrlEncoded
+    @POST("search/{id}/queue/")
+    suspend fun queueSearch(@Path("id") id: Long, @Field("asset") assetId: Long?)
+
+    @FormUrlEncoded
+    @POST("search/{id}/begin/")
+    suspend fun beginSearch(@Path("id") id: Long, @Field("asset_id") assetId: Long): Response<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("search/{id}/finished/")
+    suspend fun finishSearch(@Path("id") id: Long, @Field("asset_id") assetId: Long)
 }

@@ -7,6 +7,8 @@ import kotlinx.coroutines.future.future
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.java.net.cookiejar.JavaNetCookieJar
+import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -37,6 +39,14 @@ private val gson = GsonBuilder().registerTypeAdapter(
         }
     },
 ).create()
+
+private fun Response<ResponseBody>.textOrNull(): String? {
+    if (!isSuccessful) {
+        errorBody()?.close()
+        throw SmmHttpException(code())
+    }
+    return body()?.use { it.string().trim() }
+}
 
 private fun <T> asyncCall(block: suspend () -> T) =
     CoroutineScope(Dispatchers.Default).future { block() }
@@ -132,6 +142,49 @@ class SmmClient private constructor(private val service: Service) {
     suspend fun reportUserPosition(missionId: Long, username: String, position: Position) = request {
         service.reportUserPosition(missionId, username, position.fields())
     }
+
+    @JvmSynthetic
+    suspend fun nextSearch(assetId: Long, latitude: Double, longitude: Double): SearchOffer? = request {
+        require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
+        val response = service.nextSearch(assetId, latitude, longitude)
+        if (response.code() == 404) {
+            response.errorBody()?.close()
+            return@request null
+        }
+        val body = response.textOrNull() ?: return@request null
+        parseOffer(body, response.raw().request.url)
+    }
+
+    @JvmSynthetic
+    suspend fun search(searchId: Long) = request {
+        parseSearch(service.search(searchId).use { it.string() }, searchId)
+    }
+
+    @JvmSynthetic
+    suspend fun queueSearch(searchId: Long, assetId: Long? = null) = request {
+        service.queueSearch(searchId, assetId)
+    }
+
+    @JvmSynthetic
+    suspend fun beginSearch(searchId: Long, assetId: Long) = request {
+        val body = service.beginSearch(searchId, assetId).textOrNull()
+        if (body == null || body == "Unavailable") null else parseSearch(body, searchId)
+    }
+
+    @JvmSynthetic
+    suspend fun finishSearch(searchId: Long, assetId: Long) = request {
+        service.finishSearch(searchId, assetId)
+    }
+
+    fun nextSearchAsync(assetId: Long, latitude: Double, longitude: Double) =
+        asyncCall { nextSearch(assetId, latitude, longitude) }
+    fun searchAsync(searchId: Long) = asyncCall { search(searchId) }
+    @JvmOverloads
+    fun queueSearchAsync(searchId: Long, assetId: Long? = null) =
+        asyncCall { queueSearch(searchId, assetId) }.thenAccept { }
+    fun beginSearchAsync(searchId: Long, assetId: Long) = asyncCall { beginSearch(searchId, assetId) }
+    fun finishSearchAsync(searchId: Long, assetId: Long) =
+        asyncCall { finishSearch(searchId, assetId) }.thenAccept { }
 
     fun tokenInfoAsync() = asyncCall { tokenInfo() }
     fun assetsAsync() = asyncCall { assets() }

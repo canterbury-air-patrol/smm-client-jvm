@@ -19,4 +19,20 @@ public class JavaClientTest {
             assertTrue(grant.getCanWrite());
         }
     }
+
+    @Test public void acceptsSearchAndReadsWaypoints() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.start();
+            server.enqueue(new MockResponse.Builder().body("{\"object_url\":\"/search/31/\"}").build());
+            server.enqueue(new MockResponse.Builder().body("""
+                {"features":[{"id":31,"properties":{},"geometry":{"type":"Point","coordinates":[172,-43]}}]}
+                """).build());
+            server.enqueue(new MockResponse.Builder().body("Completed").build());
+            SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
+            SearchOffer offer = client.nextSearchAsync(7, -43, 172).get(5, TimeUnit.SECONDS);
+            SearchData search = client.beginSearchAsync(offer.getId(), 7).get(5, TimeUnit.SECONDS);
+            assertEquals(-43, search.getWaypoints().get(0).getLatitude(), 0);
+            client.finishSearchAsync(search.getId(), 7).get(5, TimeUnit.SECONDS);
+        }
+    }
 }
