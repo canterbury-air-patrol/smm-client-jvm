@@ -35,4 +35,19 @@ public class JavaClientTest {
             client.finishSearchAsync(search.getId(), 7).get(5, TimeUnit.SECONDS);
         }
     }
+
+    @Test public void readsMapFeatureAndDownloadsImage() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.start();
+            server.enqueue(new MockResponse.Builder().body("""
+                {"features":[{"id":7,"properties":{"description":"Hill","priority":true},
+                  "geometry":{"type":"Point","coordinates":[172,-43]}}]}
+                """).build());
+            server.enqueue(new MockResponse.Builder().body("image").build());
+            MissionMaps maps = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device").getMaps();
+            MapFeature photo = maps.layerAsync(1, MapLayer.IMAGES).get(5, TimeUnit.SECONDS).get(0);
+            assertEquals("Hill", photo.getDescription());
+            assertArrayEquals("image".getBytes(), maps.imageAsync(photo.getId()).get(5, TimeUnit.SECONDS));
+        }
+    }
 }

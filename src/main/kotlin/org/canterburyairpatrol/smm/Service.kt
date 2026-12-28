@@ -2,6 +2,7 @@ package org.canterburyairpatrol.smm
 
 import com.google.gson.JsonObject
 import com.google.gson.annotations.SerializedName
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -151,4 +152,18 @@ internal interface Service {
 
     @DELETE("data/usergeo/{id}/")
     suspend fun deleteFeature(@Path("id") id: Long)
+
+    @Multipart
+    @POST("mission/{id}/image/upload/")
+    suspend fun uploadImage(
+        @Path("id") missionId: Long, @Part parts: List<MultipartBody.Part>,
+    ): Response<Unit>
+
+    @Streaming
+    @Headers("Accept: image/*")
+    @GET("image/{id}/{size}/")
+    suspend fun image(@Path("id") id: Long, @Path("size") size: String): ResponseBody
+
+    @PATCH("image/{id}/priority/")
+    suspend fun setImagePriority(@Path("id") id: Long, @Body body: Map<String, Boolean>)
 }
