@@ -42,6 +42,20 @@ Use `reportUserPosition(missionId, username, position)` for the signed-in user's
 
 Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
 
+Use `assetCommandOptions(missionId)` for eligible assets, command codes and labels, and the codes in `requiresPosition`. Read an assignment’s status with `missionAssetStatus(missionId, assetId)`. It returns null on HTTP 404, which can mean the status is unset or the assignment is unavailable.
+
+```kotlin
+val command = client.assetCommand(assetId)
+if (command != null && !command.hasResponse) {
+    command.id?.let { id ->
+        val current = client.respondToAssetCommand(assetId, id, "ACK", "Received")
+        println(current?.response?.takeIf { current.id == id })
+    }
+}
+```
+
+Use a response type agreed with your team (up to ten characters). SMM stores the first response and returns the latest command. Compare IDs before displaying a reply. The response timestamp determines `hasResponse`.
+
 ## Mission lifecycle
 
 Use `SmmClient.withToken(url, rawToken)` for token authentication and `tokenInfo()` to inspect the grant. Server versions that restrict mission creation and listing to sessions return HTTP 403 for those token requests. Use `SmmClient.login` on those versions. The client never silently switches authentication methods. Search previews require read access to the drawing’s mission, and saving also requires write access and mission membership.
