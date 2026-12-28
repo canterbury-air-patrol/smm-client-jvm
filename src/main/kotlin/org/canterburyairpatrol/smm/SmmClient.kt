@@ -27,16 +27,27 @@ private suspend fun <T> request(block: suspend () -> T): T = try {
     throw InvalidResponseException("Invalid SMM JSON", e)
 }
 
+private fun JsonObject.string(name: String) =
+    (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.asString
+
 // SMM uses an empty object when there is no pending command.
 private val commandGson = Gson()
 private val gson = GsonBuilder().registerTypeAdapter(
     AssetCommand::class.java,
     JsonDeserializer<AssetCommand> { json, _, _ ->
         if (!json.isJsonObject) throw JsonParseException("Expected a command object")
-        if (json.asJsonObject.size() == 0) null else {
-            if (json.asJsonObject["action"]?.isJsonPrimitive != true) throw JsonParseException("Missing action")
-            commandGson.fromJson(json, AssetCommand::class.java)
+        val data = json.asJsonObject
+        if (data.size() == 0) return@JsonDeserializer null
+        if (!data.has("action") && data.string("action_txt") != null) data.addProperty("action", "")
+        if (data.string("action") == null) throw JsonParseException("Missing action")
+        if (data.has("response") && !data["response"].isJsonObject) throw JsonParseException("Invalid response")
+        val command = commandGson.fromJson(data, AssetCommand::class.java)
+        if (command.latitude != null || command.longitude != null) {
+            if (command.latitude == null || command.longitude == null ||
+                command.latitude !in -90.0..90.0 || command.longitude !in -180.0..180.0
+            ) throw JsonParseException("Invalid command position")
         }
+        command
     },
 ).create()
 
@@ -121,6 +132,37 @@ class SmmClient private constructor(private val service: Service) {
     suspend fun asset(id: Long) = request { service.asset(id) }
 
     @JvmSynthetic
+    suspend fun assetStatusValues() = request {
+        service.assetStatusValues().values ?: throw InvalidResponseException("Missing asset status values")
+    }
+
+    @JvmSynthetic
+    suspend fun assetStatus(id: Long): AssetStatus? = request {
+        val data = service.assetStatus(id)
+        if (data.size() == 0) return@request null
+        val status = data.string("status") ?: throw InvalidResponseException("Missing status")
+        val inop = (data["inop"] as? JsonPrimitive)?.takeIf { it.isBoolean }?.asBoolean
+            ?: throw InvalidResponseException("Missing inop")
+        val since = data.string("since") ?: throw InvalidResponseException("Missing since")
+        val notes = data.string("notes")
+        if (notes == null && data["notes"]?.isJsonNull != true) throw InvalidResponseException("Invalid notes")
+        AssetStatus(status, inop, since, notes)
+    }
+
+    @JvmSynthetic
+    suspend fun setAssetStatus(id: Long, valueId: Long, notes: String) = request {
+        service.setAssetStatus(id, valueId, notes)
+    }
+
+    @JvmSynthetic
+    suspend fun assetCommand(id: Long): AssetCommand? = request {
+        val data = service.assetCommand(id)
+        if (data.size() == 0) return@request null
+        val command = data["command"] as? JsonObject ?: throw InvalidResponseException("Missing command")
+        gson.fromJson(command, AssetCommand::class.java)
+    }
+
+    @JvmSynthetic
     suspend fun assetMission(id: Long) = request { service.assetMission(id) }
 
     @JvmSynthetic
@@ -130,7 +172,7 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun reportAssetPosition(id: Long, position: Position): AssetCommand? = request {
-        val body = service.reportAssetPosition(id, position.fields()).use { it.string().trim() }
+        val body = service.reportAssetPosition(id, position.fields()).textOrNull() ?: return@request null
         when (body) {
             "Continue" -> null
             "", "null" -> throw InvalidResponseException("Missing position response")
@@ -189,6 +231,11 @@ class SmmClient private constructor(private val service: Service) {
     fun tokenInfoAsync() = asyncCall { tokenInfo() }
     fun assetsAsync() = asyncCall { assets() }
     fun assetAsync(id: Long) = asyncCall { asset(id) }
+    fun assetStatusValuesAsync() = asyncCall { assetStatusValues() }
+    fun assetStatusAsync(id: Long) = asyncCall { assetStatus(id) }
+    fun setAssetStatusAsync(id: Long, valueId: Long, notes: String) =
+        asyncCall { setAssetStatus(id, valueId, notes) }.thenAccept { }
+    fun assetCommandAsync(id: Long) = asyncCall { assetCommand(id) }
     fun assetMissionAsync(id: Long) = asyncCall { assetMission(id) }
     fun activeMissionsAsync() = asyncCall { activeMissions() }
     fun reportAssetPositionAsync(id: Long, position: Position) = asyncCall { reportAssetPosition(id, position) }

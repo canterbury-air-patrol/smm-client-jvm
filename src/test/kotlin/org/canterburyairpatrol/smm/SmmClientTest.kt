@@ -165,4 +165,44 @@ class SmmClientTest {
             assertThrows(InvalidResponseException::class.java) { parseSearch(body, 31) }
         }
     }
+
+    @Test fun readsAndUpdatesGlobalAssetStatus() = runBlocking {
+        reply("""{"values":[{"id":3,"name":"Available","description":"Ready","inop":false}]}""")
+        reply("{}")
+        reply("Okay")
+        reply("""{"status":"Available","inop":false,"since":"10:00","notes":"Ready & waiting"}""")
+        val value = client.assetStatusValues().single()
+        assertEquals("/smm/assets/status/values/", server.takeRequest().target)
+        assertNull(client.assetStatus(7))
+        assertEquals("/smm/assets/7/status/", server.takeRequest().target)
+        client.setAssetStatus(7, value.id, "Ready & waiting")
+        val update = server.takeRequest()
+        assertEquals("/smm/assets/7/status/", update.target)
+        assertEquals("value_id=3&notes=Ready+%26+waiting", update.body!!.utf8())
+        assertEquals(AssetStatus("Available", false, "10:00", "Ready & waiting"), client.assetStatus(7))
+    }
+
+    @Test fun readsCommandAndResponseWithoutReportingPosition() = runBlocking {
+        reply("""{"command":{"id":2,"issued_by":"Sam","action_txt":"Return","latitude":-43,"longitude":172,
+            "response":{"by":"Alex","type":"ACK","message":"Returning"}}}""")
+        val command = client.assetCommand(7)!!
+        assertEquals("/smm/assets/7/command/", server.takeRequest().target)
+        assertEquals("Return", command.actionText)
+        assertEquals("Sam", command.issuedBy)
+        assertEquals("Returning", command.response?.message)
+        assertEquals("", command.action)
+        reply("{}")
+        reply("""{"command":{}}""")
+        assertNull(client.assetCommand(7))
+        assertNull(client.assetCommand(7))
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertNull(client.reportAssetPosition(7, position))
+    }
+
+    @Test fun rejectsIncompleteStatusAndCommand() {
+        reply("""{"status":"Available"}""")
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.assetStatus(7) } }
+        reply("""{"command":{"action":"G","latitude":91,"longitude":0}}""")
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.assetCommand(7) } }
+    }
 }

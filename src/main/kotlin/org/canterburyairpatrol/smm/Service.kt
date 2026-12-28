@@ -1,11 +1,14 @@
 package org.canterburyairpatrol.smm
 
+import com.google.gson.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
 internal data class Assets(val assets: List<Asset>?)
 internal data class Missions(val missions: List<Mission>?)
+
+internal data class StatusValues(val values: List<AssetStatusValue>?)
 
 internal interface Service {
     @GET("accounts/login/")
@@ -24,6 +27,19 @@ internal interface Service {
     @GET("assets/{id}/")
     suspend fun asset(@Path("id") id: Long): AssetDetails
 
+    @GET("assets/status/values/")
+    suspend fun assetStatusValues(): StatusValues
+
+    @GET("assets/{id}/status/")
+    suspend fun assetStatus(@Path("id") id: Long): JsonObject
+
+    @FormUrlEncoded
+    @POST("assets/{id}/status/")
+    suspend fun setAssetStatus(@Path("id") id: Long, @Field("value_id") valueId: Long, @Field("notes") notes: String)
+
+    @GET("assets/{id}/command/")
+    suspend fun assetCommand(@Path("id") id: Long): JsonObject
+
     @GET("assets/{id}/mission/")
     suspend fun assetMission(@Path("id") id: Long): AssetMission
 
@@ -32,7 +48,7 @@ internal interface Service {
 
     @FormUrlEncoded
     @POST("data/assets/{id}/position/add/")
-    suspend fun reportAssetPosition(@Path("id") id: Long, @FieldMap fields: Map<String, String>): ResponseBody
+    suspend fun reportAssetPosition(@Path("id") id: Long, @FieldMap fields: Map<String, String>): Response<ResponseBody>
 
     @FormUrlEncoded
     @POST("mission/{id}/data/user/{user}/position/add/")
