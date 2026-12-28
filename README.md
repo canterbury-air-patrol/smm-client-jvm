@@ -100,3 +100,16 @@ Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current poin
 Each `MapFeature` exposes its ID, label, geometry type, ordered waypoints, properties and raw geometry. Use `client.maps.feature(id)` for a single user-drawn feature. Search and position IDs belong to separate resources.
 
 Use `assetHistory(missionId, assetId)` and `userHistory(missionId, username)` on `client.maps` for tracks in server order. Supply an optional `Instant` to fetch samples strictly after that time. Java callers use `client.getMaps().layerAsync(missionId, MapLayer.LINES)` and the equivalent async methods.
+
+### Drawing and editing
+
+```kotlin
+val maps = client.maps
+val base = maps.createFeature(missionId, MapDrawing.waypoint(Waypoint(-43.5, 172.6), "Base"))
+if (base != null) {
+    val moved = maps.replaceFeature(base.id, MapDrawing.waypoint(Waypoint(-43.51, 172.61), "New base"))
+    println(moved?.id)
+}
+```
+
+Use `MapDrawing.line(points, label)` for lines and `MapDrawing.polygon(points, label)` for polygons. Supply one exterior ring, open or closed. Replacement sends the full geometry and label of the same type and returns a **new ID**. Use the new ID for subsequent edits or `deleteFeature(id)`. If a write returns HTTP 204, the result is null. Refresh the layer before editing again.
