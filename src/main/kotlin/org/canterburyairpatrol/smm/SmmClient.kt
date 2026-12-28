@@ -51,7 +51,7 @@ private val gson = GsonBuilder().registerTypeAdapter(
     },
 ).create()
 
-private fun Response<ResponseBody>.textOrNull(): String? {
+internal fun Response<ResponseBody>.textOrNull(): String? {
     if (!isSuccessful) {
         errorBody()?.close()
         throw SmmHttpException(code())

@@ -136,4 +136,19 @@ internal interface Service {
     suspend fun userHistory(
         @Path("id") id: Long, @Path("user") username: String, @Query("from") from: String?,
     ): ResponseBody
+
+    @FormUrlEncoded
+    @POST("mission/{id}/data/{kind}/create/")
+    suspend fun createFeature(
+        @Path("id") id: Long, @Path("kind") kind: String, @FieldMap fields: Map<String, String>,
+    ): Response<ResponseBody>
+
+    @FormUrlEncoded
+    @POST("data/{kind}/{id}/replace/")
+    suspend fun replaceFeature(
+        @Path("id") id: Long, @Path("kind") kind: String, @FieldMap fields: Map<String, String>,
+    ): Response<ResponseBody>
+
+    @DELETE("data/usergeo/{id}/")
+    suspend fun deleteFeature(@Path("id") id: Long)
 }

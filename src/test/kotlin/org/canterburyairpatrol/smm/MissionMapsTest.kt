@@ -72,4 +72,55 @@ class MissionMapsTest {
         reply(point, "{}")
         assertThrows(InvalidResponseException::class.java) { runBlocking { maps.layer(4, MapLayer.WAYPOINTS) } }
     }
+
+    @Test fun createsReplacesAndDeletesUsingNewId() = runBlocking {
+        reply(point)
+        reply(other)
+        server.enqueue(MockResponse.Builder().body("Deleted").build())
+        val original = maps.createFeature(4, MapDrawing.waypoint(Waypoint(-43.0, 172.0), "Base & camp"))!!
+        val create = server.takeRequest()
+        assertEquals("/smm/mission/4/data/pois/create/", create.target)
+        assertEquals("lat=-43.0&lon=172.0&label=Base+%26+camp", create.body!!.utf8())
+        val edited = maps.replaceFeature(original.id, MapDrawing.waypoint(Waypoint(-44.0, 173.0), "Hill"))!!
+        assertEquals("/smm/data/pois/17/replace/", server.takeRequest().target)
+        assertEquals(18L, edited.id)
+        maps.deleteFeature(edited.id)
+        val delete = server.takeRequest()
+        assertEquals("DELETE", delete.method)
+        assertEquals("/smm/data/usergeo/18/", delete.target)
+    }
+
+    @Test fun sendsOrderedVerticesWithoutDuplicatingClosure() = runBlocking {
+        val a = Waypoint(-43.0, 172.0)
+        val b = Waypoint(-44.0, 173.0)
+        val c = Waypoint(-44.0, 172.0)
+        val fields = "point0_lat=-43.0&point0_lng=172.0&point1_lat=-44.0&point1_lng=173.0"
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertNull(maps.createFeature(4, MapDrawing.line(listOf(a, b), "Route")))
+        val line = server.takeRequest()
+        assertEquals("/smm/mission/4/data/userlines/create/", line.target)
+        assertEquals("points=2&label=Route&$fields", line.body!!.utf8())
+        for (vertices in listOf(listOf(a, b, c), listOf(a, b, c, a))) {
+            reply("""{"id":22,"properties":{},"geometry":{"type":"Polygon","coordinates":[[[172,-43],[173,-44],[172,-44],[172,-43]]]}}""")
+            val result = maps.replaceFeature(21, MapDrawing.polygon(vertices, "Area"))!!
+            assertEquals(4, result.waypoints.size)
+            val polygon = server.takeRequest()
+            assertEquals("/smm/data/userpolygons/21/replace/", polygon.target)
+            assertEquals("points=3&label=Area&$fields&point2_lat=-44.0&point2_lng=172.0", polygon.body!!.utf8())
+        }
+    }
+
+    @Test fun rejectsBadDrawingsAndReportsStaleEdits() {
+        val a = Waypoint(0.0, 0.0)
+        val b = Waypoint(1.0, 1.0)
+        assertThrows(IllegalArgumentException::class.java) { MapDrawing.waypoint(Waypoint(91.0, 0.0), "") }
+        assertThrows(IllegalArgumentException::class.java) { MapDrawing.line(listOf(a), "") }
+        assertThrows(IllegalArgumentException::class.java) { MapDrawing.polygon(listOf(a, b, a), "") }
+        server.enqueue(MockResponse.Builder().code(404).build())
+        val error = assertThrows(SmmHttpException::class.java) {
+            runBlocking { maps.replaceFeature(17, MapDrawing.waypoint(a, "New")) }
+        }
+        assertEquals(404, error.status)
+        assertEquals(1, server.requestCount)
+    }
 }

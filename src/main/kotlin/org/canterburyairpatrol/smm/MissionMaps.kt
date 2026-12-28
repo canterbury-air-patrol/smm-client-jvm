@@ -47,4 +47,24 @@ class MissionMaps internal constructor(private val service: Service) {
     @JvmOverloads
     fun userHistoryAsync(missionId: Long, username: String, from: Instant? = null) =
         asyncCall { userHistory(missionId, username, from) }
+
+    @JvmSynthetic
+    suspend fun createFeature(missionId: Long, drawing: MapDrawing): MapFeature? = request {
+        val body = service.createFeature(missionId, drawing.kind, drawing.fields).textOrNull()
+        body?.let { singleFeature(it, drawing.geometry) }
+    }
+
+    /** Replacement creates a new feature. Use its ID for subsequent edits. */
+    @JvmSynthetic
+    suspend fun replaceFeature(id: Long, drawing: MapDrawing): MapFeature? = request {
+        val body = service.replaceFeature(id, drawing.kind, drawing.fields).textOrNull()
+        body?.let { singleFeature(it, drawing.geometry) }
+    }
+
+    @JvmSynthetic
+    suspend fun deleteFeature(id: Long) = request { service.deleteFeature(id) }
+
+    fun createFeatureAsync(missionId: Long, drawing: MapDrawing) = asyncCall { createFeature(missionId, drawing) }
+    fun replaceFeatureAsync(id: Long, drawing: MapDrawing) = asyncCall { replaceFeature(id, drawing) }
+    fun deleteFeatureAsync(id: Long) = asyncCall { deleteFeature(id) }.thenAccept { }
 }
