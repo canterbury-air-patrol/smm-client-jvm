@@ -31,7 +31,7 @@ class SmmClientTest {
         assertEquals("/smm/accounts/login/", server.takeRequest().url.encodedPath)
         val login = server.takeRequest()
         assertEquals("first", login.headers["X-CSRFToken"])
-        assertEquals("login=a+b&password=p%26ss", login.body!!.utf8())
+        assertEquals("username=a+b&password=p%26ss", login.body!!.utf8())
         val report = server.takeRequest()
         assertEquals("/smm/mission/5/data/user/a%20b/position/add/", report.url.encodedPath)
         assertEquals("second", report.headers["X-CSRFToken"])
