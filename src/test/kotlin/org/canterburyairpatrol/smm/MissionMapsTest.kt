@@ -123,4 +123,71 @@ class MissionMapsTest {
         assertEquals(404, error.status)
         assertEquals(1, server.requestCount)
     }
+
+    @Test fun fetchesGeotaggedImagesAndBothSizes() = runBlocking {
+        val image = """{"id":9,"properties":{"pk":"9","description":"Creek","priority":true},
+            "geometry":{"type":"Point","coordinates":[172,-43]}}"""
+        for ((layer, filter) in listOf(MapLayer.IMAGES to "all", MapLayer.IMPORTANT_IMAGES to "important")) {
+            reply(image)
+            val item = maps.layer(4, layer).single()
+            assertEquals("Creek", item.description)
+            assertEquals(true, item.priority)
+            assertEquals(Waypoint(-43.0, 172.0), item.waypoints.single())
+            assertEquals("/smm/mission/4/image/list/$filter/", server.takeRequest().target)
+        }
+        val bytes = byteArrayOf(0, -1, 42)
+        server.enqueue(MockResponse.Builder().addHeader("Content-Type", "image/jpeg")
+            .body(okio.Buffer().write(bytes)).build())
+        assertArrayEquals(bytes, maps.image(9, thumbnail = true))
+        val thumb = server.takeRequest()
+        assertEquals("/smm/image/9/thumbnail/", thumb.target)
+        assertEquals("image/*", thumb.headers["Accept"])
+        server.enqueue(MockResponse.Builder().body("original").build())
+        val output = java.io.ByteArrayOutputStream()
+        assertEquals(8L, maps.downloadImage(9, output))
+        assertEquals("original", output.toString())
+        assertEquals("/smm/image/9/full/", server.takeRequest().target)
+    }
+
+    @Test fun uploadsMultipartAndChangesPriorityWithSession() = runBlocking {
+        server.enqueue(MockResponse.Builder().addHeader("Set-Cookie", "csrftoken=csrf; Path=/").build())
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Set-Cookie", "sessionid=b; Path=/").build())
+        val session = SmmClient.login("http://127.0.0.1:${server.port}/smm", "user", "pass").maps
+        server.takeRequest()
+        server.takeRequest()
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/mission/4/map/").build())
+        session.uploadImage(4, Waypoint(-43.0, 172.0), "Creek & bank", "view.jpg", "binary".toByteArray())
+        val upload = server.takeRequest()
+        assertEquals("POST", upload.method)
+        assertEquals("/smm/mission/4/image/upload/", upload.target)
+        assertEquals("csrf", upload.headers["X-CSRFToken"])
+        assertTrue(upload.headers["Content-Type"]!!.startsWith("multipart/form-data"))
+        val form = upload.body!!.utf8()
+        for ((name, value) in mapOf("latitude" to "-43.0", "longitude" to "172.0", "description" to "Creek & bank")) {
+            assertTrue(form.contains("name=\"$name\"\r\n\r\n$value\r\n"))
+        }
+        assertTrue(form.contains("name=\"file\"; filename=\"view.jpg\""))
+        assertTrue(form.contains("Content-Type: image/jpeg"))
+        assertTrue(form.contains("\r\n\r\nbinary\r\n"))
+        for (priority in listOf(true, false)) {
+            server.enqueue(MockResponse.Builder().body("Done").build())
+            session.setImagePriority(9, priority)
+            val change = server.takeRequest()
+            assertEquals("PATCH", change.method)
+            assertEquals("/smm/image/9/priority/", change.target)
+            assertEquals("csrf", change.headers["X-CSRFToken"])
+            assertEquals("""{"priority":$priority}""", change.body!!.utf8())
+        }
+    }
+
+    @Test fun imageErrorsDoNotFollowLoginOrReturnHtml() {
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/accounts/login/").build())
+        val failure = assertThrows(SmmHttpException::class.java) {
+            runBlocking { maps.uploadImage(4, Waypoint(0.0, 0.0), "Base", "base.png", byteArrayOf(1)) }
+        }
+        assertEquals(302, failure.status)
+        server.enqueue(MockResponse.Builder().addHeader("Content-Type", "text/html").body("login").build())
+        assertThrows(InvalidResponseException::class.java) { runBlocking { maps.image(9) } }
+        assertEquals(2, server.requestCount)
+    }
 }

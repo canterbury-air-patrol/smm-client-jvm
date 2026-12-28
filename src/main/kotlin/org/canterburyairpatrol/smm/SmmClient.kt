@@ -59,6 +59,16 @@ internal fun Response<ResponseBody>.textOrNull(): String? {
     return body()?.use { it.string().trim() }
 }
 
+// Django confirms some successful form submissions by redirecting to a mission page.
+internal fun Response<Unit>.checkMissionForm(missionId: Long, page: String) {
+    errorBody()?.close()
+    if (isSuccessful) return
+    val location = headers()["Location"]
+    val path = "/mission/$missionId/$page/"
+    val prefix = raw().request.url.encodedPath.substringBeforeLast("/mission/$missionId/")
+    if (code() != 302 || (location != path && location != prefix + path)) throw SmmHttpException(code())
+}
+
 internal fun <T> asyncCall(block: suspend () -> T) =
     CoroutineScope(Dispatchers.Default).future { block() }
 
@@ -77,12 +87,12 @@ class SmmClient private constructor(private val service: Service) {
             http.addInterceptor { chain ->
                 val original = chain.request()
                 val builder = original.newBuilder()
-                if (!original.url.encodedPath.endsWith("/accounts/login/")) {
+                if (original.header("Accept") == null && !original.url.encodedPath.endsWith("/accounts/login/")) {
                     builder.header("Accept", "application/json")
                 }
                 if (token != null) {
                     builder.header("Authorization", "Bearer $token")
-                } else if (original.method == "POST" || original.method == "DELETE") {
+                } else if (original.method in setOf("POST", "DELETE", "PATCH")) {
                     val csrf = cookies!!.cookieStore.get(original.url.toUri()).firstOrNull { it.name == "csrftoken" }
                         ?: throw IOException("Missing SMM CSRF cookie")
                     builder.header("X-CSRFToken", csrf.value)
@@ -187,14 +197,7 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun addMissionAsset(missionId: Long, assetId: Long) = request {
-        val response = service.addMissionAsset(missionId, assetId)
-        response.errorBody()?.close()
-        // Django redirects to the mission details page after a successful form submission.
-        val location = response.headers()["Location"]
-        val details = response.raw().request.url.resolve("../details/")?.encodedPath
-        val assigned = response.code() == 302 && location != null &&
-            (location == "/mission/$missionId/details/" || location == details)
-        if (!response.isSuccessful && !assigned) throw SmmHttpException(response.code())
+        service.addMissionAsset(missionId, assetId).checkMissionForm(missionId, "details")
     }
 
     @JvmSynthetic

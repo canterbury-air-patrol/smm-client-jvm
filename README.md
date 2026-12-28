@@ -113,3 +113,19 @@ if (base != null) {
 ```
 
 Use `MapDrawing.line(points, label)` for lines and `MapDrawing.polygon(points, label)` for polygons. Supply one exterior ring, open or closed. Replacement sends the full geometry and label of the same type and returns a **new ID**. Use the new ID for subsequent edits or `deleteFeature(id)`. If a write returns HTTP 204, the result is null. Refresh the layer before editing again.
+
+### Geotagged images
+
+```kotlin
+val maps = client.maps
+maps.uploadImage(missionId, Waypoint(-43.5, 172.6), "Creek crossing", java.io.File("creek.jpg"))
+val photos = maps.layer(missionId, MapLayer.IMAGES)
+for (photo in photos) {
+    val preview = maps.image(photo.id, thumbnail = true)
+    println("${photo.description} at ${photo.waypoints.single()} (${preview.size} bytes)")
+}
+```
+
+- Upload a file or pass a filename and byte array. Keep the original image extension. Upload confirms success without returning an ID, so refresh the image layer to locate the new photo.
+- `image(id)` returns the original bytes. For large files, `downloadImage(id, outputStream)` streams to a caller-owned stream and returns the number of bytes written.
+- Read `photo.priority`, call `setImagePriority(photo.id, true)` or pass false to clear it. Use `MapLayer.IMPORTANT_IMAGES` to fetch priority images only. Image IDs are separate from drawing IDs.

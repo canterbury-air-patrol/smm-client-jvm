@@ -1,11 +1,24 @@
 package org.canterburyairpatrol.smm
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.OutputStream
+import java.net.URLConnection
 import java.time.Instant
 
 enum class MapLayer(internal val path: String, internal val geometry: String? = null) {
     WAYPOINTS("data/pois/current", "Point"),
     LINES("data/userlines/current", "LineString"),
     POLYGONS("data/userpolygons/current", "Polygon"),
+    IMAGES("image/list/all", "Point"),
+    IMPORTANT_IMAGES("image/list/important", "Point"),
     ASSET_POSITIONS("data/assets/positions/latest", "Point"),
     USER_POSITIONS("data/users/positions/latest", "Point"),
     SEARCHES_NOT_STARTED("search/notstarted"),
@@ -67,4 +80,72 @@ class MissionMaps internal constructor(private val service: Service) {
     fun createFeatureAsync(missionId: Long, drawing: MapDrawing) = asyncCall { createFeature(missionId, drawing) }
     fun replaceFeatureAsync(id: Long, drawing: MapDrawing) = asyncCall { replaceFeature(id, drawing) }
     fun deleteFeatureAsync(id: Long) = asyncCall { deleteFeature(id) }.thenAccept { }
+
+    private suspend fun upload(
+        missionId: Long, point: Waypoint, description: String, filename: String, body: RequestBody,
+    ) = request {
+        point.validate()
+        require(description.isNotBlank()) { "Image description is required" }
+        require(filename.substringAfterLast('.', "").isNotBlank() && filename.none { it in "/\\\r\n" }) {
+            "Supply a filename with an image extension"
+        }
+        val parts = listOf(
+            MultipartBody.Part.createFormData("latitude", point.latitude.toString()),
+            MultipartBody.Part.createFormData("longitude", point.longitude.toString()),
+            MultipartBody.Part.createFormData("description", description),
+            MultipartBody.Part.createFormData("file", filename, body),
+        )
+        service.uploadImage(missionId, parts).checkMissionForm(missionId, "map")
+    }
+
+    @JvmSynthetic
+    suspend fun uploadImage(missionId: Long, point: Waypoint, description: String, file: File) =
+        upload(missionId, point, description, file.name, file.asRequestBody(imageType(file.name)))
+
+    @JvmSynthetic
+    suspend fun uploadImage(missionId: Long, point: Waypoint, description: String, filename: String, bytes: ByteArray) =
+        upload(missionId, point, description, filename, bytes.toRequestBody(imageType(filename)))
+
+    private fun imageType(name: String) = URLConnection.guessContentTypeFromName(name)?.toMediaTypeOrNull()
+
+    /** Stream to a caller-owned destination without closing it. */
+    @JvmSynthetic
+    suspend fun downloadImage(id: Long, destination: OutputStream, thumbnail: Boolean = false) = request {
+        withContext(Dispatchers.IO) {
+            service.image(id, if (thumbnail) "thumbnail" else "full").use { body ->
+                val type = body.contentType()
+                if (type != null && type.type != "image" && type.toString() != "application/octet-stream") {
+                    throw InvalidResponseException("Unexpected image content type")
+                }
+                body.byteStream().copyTo(destination)
+            }
+        }
+    }
+
+    @JvmSynthetic
+    suspend fun image(id: Long, thumbnail: Boolean = false): ByteArray {
+        val output = ByteArrayOutputStream()
+        downloadImage(id, output, thumbnail)
+        return output.toByteArray()
+    }
+
+    @JvmSynthetic
+    suspend fun setImagePriority(id: Long, priority: Boolean) = request {
+        service.setImagePriority(id, mapOf("priority" to priority))
+    }
+
+    fun uploadImageAsync(missionId: Long, point: Waypoint, description: String, file: File) =
+        asyncCall { uploadImage(missionId, point, description, file) }.thenAccept { }
+
+    fun uploadImageAsync(missionId: Long, point: Waypoint, description: String, filename: String, bytes: ByteArray) =
+        asyncCall { uploadImage(missionId, point, description, filename, bytes) }.thenAccept { }
+
+    @JvmOverloads
+    fun downloadImageAsync(id: Long, destination: OutputStream, thumbnail: Boolean = false) =
+        asyncCall { downloadImage(id, destination, thumbnail) }
+
+    @JvmOverloads
+    fun imageAsync(id: Long, thumbnail: Boolean = false) = asyncCall { image(id, thumbnail) }
+
+    fun setImagePriorityAsync(id: Long, priority: Boolean) = asyncCall { setImagePriority(id, priority) }.thenAccept { }
 }

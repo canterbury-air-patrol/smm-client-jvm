@@ -9,6 +9,8 @@ data class MapFeature(
     val properties: Map<String, Any?>,
     val rawGeometry: Map<String, Any?>,
 ) {
+    val description: String? get() = properties["description"] as? String
+    val priority: Boolean? get() = properties["priority"] as? Boolean
     val label: String? get() = properties["label"] as? String
 }
 
