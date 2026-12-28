@@ -120,4 +120,20 @@ internal interface Service {
     @FormUrlEncoded
     @POST("search/{id}/finished/")
     suspend fun finishSearch(@Path("id") id: Long, @Field("asset_id") assetId: Long)
+
+    @GET("mission/{id}/{layer}/")
+    suspend fun mapLayer(@Path("id") id: Long, @Path("layer", encoded = true) layer: String): ResponseBody
+
+    @GET("data/usergeo/{id}/")
+    suspend fun mapFeature(@Path("id") id: Long): ResponseBody
+
+    @GET("mission/{id}/data/assets/{asset}/position/history/")
+    suspend fun assetHistory(
+        @Path("id") id: Long, @Path("asset") assetId: Long, @Query("from") from: String?,
+    ): ResponseBody
+
+    @GET("mission/{id}/data/user/{user}/position/history/")
+    suspend fun userHistory(
+        @Path("id") id: Long, @Path("user") username: String, @Query("from") from: String?,
+    ): ResponseBody
 }
