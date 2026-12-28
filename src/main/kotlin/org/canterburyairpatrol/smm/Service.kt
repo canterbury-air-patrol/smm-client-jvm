@@ -21,7 +21,7 @@ internal interface Service {
 
     @FormUrlEncoded
     @POST("accounts/login/")
-    suspend fun login(@Field("login") username: String, @Field("password") password: String): Response<Unit>
+    suspend fun login(@Field("username") username: String, @Field("password") password: String): Response<Unit>
 
     @GET("tokens/current/")
     suspend fun tokenInfo(): TokenInfo
