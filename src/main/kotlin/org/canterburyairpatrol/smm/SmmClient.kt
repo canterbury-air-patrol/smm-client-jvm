@@ -299,6 +299,32 @@ class SmmClient private constructor(private val service: Service) {
     }
 
     @JvmSynthetic
+    suspend fun previewSearch(plan: SearchPlan) = request {
+        service.previewSearch(plan.path, plan.fields).use { parsePreview(it.string()) }
+    }
+
+    @JvmSynthetic
+    suspend fun createSearch(plan: SearchPlan, idempotencyKey: String? = null): SearchData? = request {
+        if (idempotencyKey != null) {
+            require(idempotencyKey.isNotBlank() && idempotencyKey.length <= 255 && idempotencyKey.all { it.code in 32..126 })
+        }
+        val body = service.createSearch(plan.path, plan.fields, idempotencyKey).textOrNull() ?: return@request null
+        singleFeature(body).asSearch()
+    }
+
+    @JvmSynthetic
+    suspend fun unqueueSearch(searchId: Long) = request { service.unqueueSearch(searchId) }
+
+    @JvmSynthetic
+    suspend fun abandonSearch(searchId: Long, reason: String) = request {
+        require(reason.isNotBlank()) { "Abandoning a search requires a reason" }
+        service.abandonSearch(searchId, reason)
+    }
+
+    @JvmSynthetic
+    suspend fun deleteSearch(searchId: Long) = request { service.deleteSearch(searchId) }
+
+    @JvmSynthetic
     suspend fun search(searchId: Long) = request {
         parseSearch(service.search(searchId).use { it.string() }, searchId)
     }
@@ -321,6 +347,14 @@ class SmmClient private constructor(private val service: Service) {
 
     fun nextSearchAsync(assetId: Long, latitude: Double, longitude: Double) =
         asyncCall { nextSearch(assetId, latitude, longitude) }
+    fun previewSearchAsync(plan: SearchPlan) = asyncCall { previewSearch(plan) }
+    @JvmOverloads
+    fun createSearchAsync(plan: SearchPlan, idempotencyKey: String? = null) =
+        asyncCall { createSearch(plan, idempotencyKey) }
+    fun unqueueSearchAsync(searchId: Long) = asyncCall { unqueueSearch(searchId) }.thenAccept { }
+    fun abandonSearchAsync(searchId: Long, reason: String) =
+        asyncCall { abandonSearch(searchId, reason) }.thenAccept { }
+    fun deleteSearchAsync(searchId: Long) = asyncCall { deleteSearch(searchId) }.thenAccept { }
     fun searchAsync(searchId: Long) = asyncCall { search(searchId) }
     @JvmOverloads
     fun queueSearchAsync(searchId: Long, assetId: Long? = null) =

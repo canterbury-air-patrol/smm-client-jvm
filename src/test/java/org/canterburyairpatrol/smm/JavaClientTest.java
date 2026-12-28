@@ -50,4 +50,19 @@ public class JavaClientTest {
             assertArrayEquals("image".getBytes(), maps.imageAsync(photo.getId()).get(5, TimeUnit.SECONDS));
         }
     }
+
+    @Test public void plansAndQueuesSearch() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.start();
+            server.enqueue(new MockResponse.Builder().body("""
+                {"features":[{"id":31,"properties":{},"geometry":{"type":"LineString","coordinates":[[1,2],[3,4]]}}]}
+                """).build());
+            server.enqueue(new MockResponse.Builder().body("Success").build());
+            SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
+            SearchPlan plan = SearchPlan.expandingBox(3, 7, 20, 4);
+            SearchData saved = client.createSearchAsync(plan).get(5, TimeUnit.SECONDS);
+            client.queueSearchAsync(saved.getId()).get(5, TimeUnit.SECONDS);
+            assertEquals(31L, saved.getId());
+        }
+    }
 }

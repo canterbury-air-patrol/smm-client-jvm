@@ -43,5 +43,7 @@ internal fun parseSearch(body: String, searchId: Long): SearchData? {
     if (features.size() == 0) return null
     val feature = parseFeature(features[0])
     if (feature.id != searchId) invalid("id")
-    return SearchData(searchId, feature.geometryType, feature.waypoints, feature.properties, feature.rawGeometry)
+    return feature.asSearch()
 }
+
+internal fun MapFeature.asSearch() = SearchData(id, geometryType, waypoints, properties, rawGeometry)

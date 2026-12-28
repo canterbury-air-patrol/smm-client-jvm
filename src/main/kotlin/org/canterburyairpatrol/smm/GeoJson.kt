@@ -73,10 +73,24 @@ internal fun parseFeature(element: JsonElement): MapFeature {
     val id = feature["id"]?.featureId()
     val pk = properties["pk"]?.featureId()
     if (id != null && pk != null && id != pk) invalid("conflicting feature IDs")
+    val route = parseGeometry(feature, properties)
+    return MapFeature(id ?: pk ?: invalid("feature ID"), route.geometryType, route.waypoints, route.properties, route.rawGeometry)
+}
+
+private fun parseGeometry(feature: JsonObject, properties: JsonObject): SearchPreview {
     val geometry = feature["geometry"] as? JsonObject ?: invalid("geometry")
     val kind = (geometry["type"] as? JsonPrimitive)?.asString ?: invalid("geometry type")
     val points = buildList { collectPoints(kind, geometry["coordinates"]) }
-    return MapFeature(id ?: pk ?: invalid("feature ID"), kind, points, properties.toMap(), geometry.toMap())
+    return SearchPreview(kind, points, properties.toMap(), geometry.toMap())
+}
+
+internal fun parsePreview(body: String): SearchPreview {
+    // Unsaved Django search features have no usable ID.
+    val collection = JsonParser.parseString(body) as? JsonObject ?: invalid("collection")
+    val features = collection["features"] as? JsonArray ?: invalid("features")
+    val feature = features.singleOrNull() as? JsonObject ?: invalid("preview")
+    val properties = feature["properties"] as? JsonObject ?: invalid("properties")
+    return parseGeometry(feature, properties)
 }
 
 internal fun parseFeatures(body: String, expectedType: String? = null): List<MapFeature> {
