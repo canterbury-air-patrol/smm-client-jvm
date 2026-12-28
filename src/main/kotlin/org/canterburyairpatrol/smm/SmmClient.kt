@@ -183,6 +183,54 @@ class SmmClient private constructor(private val service: Service) {
     }
 
     @JvmSynthetic
+    suspend fun createMission(name: String, description: String = ""): Long? = request {
+        require(name.isNotBlank()) { "Mission name is required" }
+        service.createMission(name, description).createdMissionId()
+    }
+
+    @JvmSynthetic
+    suspend fun missionDetails(missionId: Long): MissionDetails = request {
+        val data = service.missionDetails(missionId)
+        if (data["mission"] !is JsonObject || data["mission_users"] !is JsonArray ||
+            data["mission_organizations"] !is JsonArray || data.string("me") == null
+        ) throw InvalidResponseException("Incomplete mission details")
+        val details = gson.fromJson(data, MissionDetails::class.java)
+        if (details.mission.id != missionId) throw InvalidResponseException("Unexpected mission ID")
+        details
+    }
+
+    @JvmSynthetic
+    suspend fun closeMission(missionId: Long) = request {
+        service.closeMission(missionId).checkMissionForm(missionId, "details")
+    }
+
+    @JvmSynthetic
+    suspend fun addMissionMember(missionId: Long, userId: Long) = request {
+        service.addMissionMember(missionId, userId).checkMembershipForm(missionId)
+    }
+
+    @JvmSynthetic
+    suspend fun addMissionOrganization(missionId: Long, organizationId: Long) = request {
+        service.addMissionOrganization(missionId, organizationId).checkMembershipForm(missionId)
+    }
+
+    @JvmSynthetic
+    suspend fun setMissionMemberPermission(
+        missionId: Long, userId: Long, permission: MissionPermission, enabled: Boolean,
+    ) = request {
+        service.setMemberPermission(missionId, userId, mapOf(permission.name.lowercase() to enabled))
+    }
+
+    @JvmSynthetic
+    suspend fun setMissionOrganizationPermission(
+        missionId: Long, organizationId: Long, permission: MissionPermission, enabled: Boolean,
+    ) = request {
+        require(permission != MissionPermission.ADMIN) { "Only individual members can be mission admins" }
+        val change = mapOf(permission.name.lowercase() to enabled.toString())
+        service.setOrganizationPermission(missionId, organizationId, change).checkMissionForm(missionId, "details")
+    }
+
+    @JvmSynthetic
     suspend fun activeMissions() = missions(MissionFilter.ACTIVE)
 
     @JvmSynthetic
@@ -308,6 +356,20 @@ class SmmClient private constructor(private val service: Service) {
         missionId: Long, assetId: Long, command: String, reason: String, point: Waypoint? = null,
     ) = asyncCall { setAssetCommand(missionId, assetId, command, reason, point) }.thenAccept { }
 
+    @JvmOverloads
+    fun createMissionAsync(name: String, description: String = "") = asyncCall { createMission(name, description) }
+    fun missionDetailsAsync(missionId: Long) = asyncCall { missionDetails(missionId) }
+    fun closeMissionAsync(missionId: Long) = asyncCall { closeMission(missionId) }.thenAccept { }
+    fun addMissionMemberAsync(missionId: Long, userId: Long) =
+        asyncCall { addMissionMember(missionId, userId) }.thenAccept { }
+    fun addMissionOrganizationAsync(missionId: Long, organizationId: Long) =
+        asyncCall { addMissionOrganization(missionId, organizationId) }.thenAccept { }
+    fun setMissionMemberPermissionAsync(
+        missionId: Long, userId: Long, permission: MissionPermission, enabled: Boolean,
+    ) = asyncCall { setMissionMemberPermission(missionId, userId, permission, enabled) }.thenAccept { }
+    fun setMissionOrganizationPermissionAsync(
+        missionId: Long, organizationId: Long, permission: MissionPermission, enabled: Boolean,
+    ) = asyncCall { setMissionOrganizationPermission(missionId, organizationId, permission, enabled) }.thenAccept { }
     fun activeMissionsAsync() = asyncCall { activeMissions() }
     fun reportAssetPositionAsync(id: Long, position: Position) = asyncCall { reportAssetPosition(id, position) }
     fun reportUserPositionAsync(missionId: Long, username: String, position: Position) =
