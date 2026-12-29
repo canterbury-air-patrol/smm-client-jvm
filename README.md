@@ -208,3 +208,36 @@ for (photo in photos) {
 - Upload a file or pass a filename and byte array. Keep the original image extension. Upload confirms success without returning an ID, so refresh the image layer to locate the new photo.
 - `image(id)` returns the original bytes. For large files, `downloadImage(id, outputStream)` streams to a caller-owned stream and returns the number of bytes written.
 - Read `photo.priority`, call `setImagePriority(photo.id, true)` or pass false to clear it. Use `MapLayer.IMPORTANT_IMAGES` to fetch priority images only. Image IDs are separate from drawing IDs.
+
+## Releasing to Maven Central
+
+A stable Git tag such as `v0.1.0` publishes `org.canterburyairpatrol:smm-client-jvm:0.1.0`.
+Local builds keep the snapshot version. Consumers can use the published version
+with `mavenCentral()` once the release is available.
+
+### One-time setup
+
+Create a GitHub Actions environment named `maven-central`. Restrict deployments
+to trusted release tags and protect creation of those tags. Add these environment
+secrets in GitHub Settings.
+
+| Secret | Value |
+| --- | --- |
+| `MAVEN_CENTRAL_USERNAME` | Username from a [Central Portal user token](https://central.sonatype.org/publish/generate-portal-token/) with access to `org.canterburyairpatrol` |
+| `MAVEN_CENTRAL_PASSWORD` | Password from the same token |
+| `SIGNING_KEY` | Full ASCII-armored private key from `gpg --armor --export-secret-keys KEY_ID` |
+| `SIGNING_PASSWORD` | Passphrase for that key |
+
+[Publish the corresponding public key](https://central.sonatype.org/publish/requirements/gpg/)
+so Maven Central can verify the signatures. Keep the private key and token out of Git.
+
+### Each release
+
+1. Review the commit to release and choose an unused version. For a breaking change before 1.0, increment the minor version.
+2. Push a tag in the form `vMAJOR.MINOR.PATCH` pointing at that commit.
+3. Monitor the **Release** workflow. It runs the unit and live integration suites, signs and publishes the library, sources, Dokka documentation and metadata, then creates a GitHub Release with generated notes.
+4. Verify the version in [Maven Central](https://central.sonatype.com/artifact/org.canterburyairpatrol/smm-client-jvm).
+
+If publication times out, check the Central Portal deployment before retrying.
+Published versions are immutable. If only the GitHub Release failed, rerun
+just that job.
