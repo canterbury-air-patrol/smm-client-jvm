@@ -1,11 +1,14 @@
+import com.vanniktech.maven.publish.DeploymentValidation
+
 plugins {
     kotlin("jvm") version "2.4.21"
     `java-library`
-    `maven-publish`
+    id("org.jetbrains.dokka") version "2.3.1"
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 group = "org.canterburyairpatrol"
-version = "0.1.0-SNAPSHOT"
+version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-SNAPSHOT")
 
 repositories { mavenCentral() }
 
@@ -14,7 +17,6 @@ kotlin.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.J
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
-    withSourcesJar()
 }
 
 dependencies {
@@ -26,9 +28,35 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.3.2")
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("client") { from(components["java"]) }
+mavenPublishing {
+    publishToMavenCentral(automaticRelease = true, validateDeployment = DeploymentValidation.PUBLISHED)
+    if (providers.gradleProperty("releaseVersion").isPresent) {
+        signAllPublications()
+    }
+
+    pom {
+        name.set("SMM client for Kotlin and Java")
+        description.set("JVM client for Search Management Map")
+        val repository = "github.com/canterbury-air-patrol/smm-client-jvm"
+        url.set("https://$repository")
+        licenses {
+            license {
+                name.set("GNU General Public License, version 2")
+                url.set("https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")
+            }
+        }
+        developers {
+            developer {
+                id.set("canterbury-air-patrol")
+                name.set("Canterbury Air Patrol")
+                url.set("https://github.com/canterbury-air-patrol")
+            }
+        }
+        scm {
+            url.set("https://$repository")
+            connection.set("scm:git:https://$repository.git")
+            developerConnection.set("scm:git:ssh://git@$repository.git")
+        }
     }
 }
 
