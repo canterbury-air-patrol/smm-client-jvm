@@ -18,6 +18,8 @@ Alternatively, run `./gradlew publishToMavenLocal` and enable `mavenLocal()` in 
 
 ## Live integration tests
 
+On pull requests, GitHub Actions runs the live SMM and PostGIS tests in parallel with the regular JVM tests.
+
 Run `./test-integration.sh` with Docker Compose v2 or newer, Bash, OpenSSL and JDK 17 or newer. The script starts SMM and PostGIS in a unique Compose project, publishes SMM on a random loopback port and keeps the database private. It seeds a test operator, asset, status choices and disposable device token. On exit it removes the project containers, network and database volume.
 
 The tests exercise login, asset token access, mission operations, status changes, commands, tracking, search planning and execution, map edits, timeline notes and image uploads. The HTML report is in `build/reports/tests/integrationTest/index.html`. Regular `./gradlew build` runs without Docker.
