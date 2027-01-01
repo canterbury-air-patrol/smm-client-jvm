@@ -1,7 +1,7 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
@@ -71,10 +71,10 @@ class TimelineTest {
         val patch = server.takeRequest()
         assertEquals("PATCH", patch.method)
         assertEquals("/smm/mission/5/timeline/9/", patch.target)
-        val changes = JsonParser.parseString(patch.body!!.utf8()).asJsonObject
-        assertEquals("", changes.get("url").asString)
-        assertEquals(start.plusSeconds(60).toString(), changes.get("timestamp").asString)
-        assertFalse(changes.has("message"))
+        val changes = parseJson(patch.body!!.utf8()).jsonObject
+        assertEquals("", changes["url"].stringOrNull())
+        assertEquals(start.plusSeconds(60).toString(), changes["timestamp"].stringOrNull())
+        assertFalse("message" in changes)
         val delete = server.takeRequest()
         assertEquals("DELETE", delete.method)
         assertEquals(patch.target, delete.target)

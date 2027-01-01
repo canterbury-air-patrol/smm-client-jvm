@@ -1,11 +1,9 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
-import com.google.gson.JsonParseException
-import com.google.gson.JsonParser
-import com.google.gson.JsonPrimitive
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
@@ -38,13 +36,16 @@ internal suspend fun <T> request(block: suspend () -> T): T = try {
     block()
 } catch (e: HttpException) {
     throw e.response()?.failure() ?: SmmHttpException(e.code())
-} catch (e: JsonParseException) {
+} catch (e: SerializationException) {
     throw InvalidResponseException("Invalid SMM JSON", e)
+} catch (e: KotlinNullPointerException) {
+    // Retrofit reports a missing body, such as HTTP 204, this way.
+    throw InvalidResponseException("Empty SMM response", e)
 }
 
 private const val MAX_REASON_LENGTH = 500
 
-private fun JsonElement?.text() = (this as? JsonPrimitive)?.takeIf { it.isString }?.asString?.ifBlank { null }
+private fun JsonElement?.text() = stringOrNull()?.ifBlank { null }
 
 /** Read the server's explanation and close the response. */
 internal fun Response<*>.failure(): SmmHttpException {
@@ -57,8 +58,8 @@ internal fun Response<*>.failure(): SmmHttpException {
     if (code() == 302 && login?.endsWith("/accounts/login/") == true) return SessionExpiredException()
 
     val data = try {
-        JsonParser.parseString(body) as? JsonObject
-    } catch (_: JsonParseException) {
+        parseJson(body) as? JsonObject
+    } catch (_: SerializationException) {
         null
     }
     if (data == null) {
@@ -66,7 +67,7 @@ internal fun Response<*>.failure(): SmmHttpException {
         val html = body.startsWith("<") || headers()["Content-Type"]?.startsWith("text/html") == true && "<" in body
         return SmmHttpException(code(), reason = body.takeUnless { it.isEmpty() || html }?.take(MAX_REASON_LENGTH))
     }
-    val errors = (data["errors"] as? JsonObject)?.entrySet().orEmpty().associate { (field, messages) ->
+    val errors = (data["errors"] as? JsonObject).orEmpty().entries.associate { (field, messages) ->
         field to ((messages as? JsonArray)?.mapNotNull { it.text() } ?: listOfNotNull(messages.text()))
     }
     // The generic message adds nothing when the form explains what is wrong.

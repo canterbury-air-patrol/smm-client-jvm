@@ -1,43 +1,21 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.future
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.java.net.cookiejar.JavaNetCookieJar
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.IOException
 import java.net.CookieManager
 import java.time.Instant
-
-private fun JsonObject.string(name: String) =
-    (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.asString
-
-// SMM uses an empty object when there is no pending command.
-private val commandGson = Gson()
-private val gson = GsonBuilder().registerTypeAdapter(
-    AssetCommand::class.java,
-    JsonDeserializer<AssetCommand> { json, _, _ ->
-        if (!json.isJsonObject) throw JsonParseException("Expected a command object")
-        val data = json.asJsonObject
-        if (data.size() == 0) return@JsonDeserializer null
-        if (!data.has("action") && data.string("action_txt") != null) data.addProperty("action", "")
-        if (data.string("action") == null) throw JsonParseException("Missing action")
-        if (data.has("response") && !data["response"].isJsonObject) throw JsonParseException("Invalid response")
-        val command = commandGson.fromJson(data, AssetCommand::class.java)
-        if (command.latitude != null || command.longitude != null) {
-            if (command.latitude == null || command.longitude == null ||
-                command.latitude !in -90.0..90.0 || command.longitude !in -180.0..180.0
-            ) throw JsonParseException("Invalid command position")
-        }
-        command
-    },
-).create()
 
 internal fun Response<ResponseBody>.textOrNull(): String? {
     if (!isSuccessful) throw failure()
@@ -88,7 +66,7 @@ class SmmClient private constructor(private val service: Service) {
             return Retrofit.Builder()
                 .baseUrl(base.toString().trimEnd('/') + "/")
                 .client(http.build())
-                .addConverterFactory(GsonConverterFactory.create(gson))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build().create(Service::class.java)
         }
 
@@ -123,27 +101,20 @@ class SmmClient private constructor(private val service: Service) {
     suspend fun tokenInfo() = request { service.tokenInfo() }
 
     @JvmSynthetic
-    suspend fun assets() = request { service.assets().assets ?: throw InvalidResponseException("Missing assets") }
+    suspend fun assets() = request { service.assets().assets }
 
     @JvmSynthetic
     suspend fun asset(id: Long) = request { service.asset(id) }
 
     @JvmSynthetic
     suspend fun assetStatusValues() = request {
-        service.assetStatusValues().values ?: throw InvalidResponseException("Missing asset status values")
+        service.assetStatusValues().values
     }
 
     @JvmSynthetic
     suspend fun assetStatus(id: Long): AssetStatus? = request {
         val data = service.assetStatus(id)
-        if (data.size() == 0) return@request null
-        val status = data.string("status") ?: throw InvalidResponseException("Missing status")
-        val inop = (data["inop"] as? JsonPrimitive)?.takeIf { it.isBoolean }?.asBoolean
-            ?: throw InvalidResponseException("Missing inop")
-        val since = data.string("since") ?: throw InvalidResponseException("Missing since")
-        val notes = data.string("notes")
-        if (notes == null && data["notes"]?.isJsonNull != true) throw InvalidResponseException("Invalid notes")
-        AssetStatus(status, inop, since, notes)
+        if (data.isEmpty()) null else json.decodeFromJsonElement(AssetStatus.serializer(), data)
     }
 
     @JvmSynthetic
@@ -152,9 +123,8 @@ class SmmClient private constructor(private val service: Service) {
     }
 
     private fun currentCommand(data: JsonObject): AssetCommand? {
-        if (data.size() == 0) return null
-        val command = data["command"] as? JsonObject ?: throw InvalidResponseException("Missing command")
-        return gson.fromJson(command, AssetCommand::class.java)
+        if (data.isEmpty()) return null
+        return parseCommand(data["command"] ?: throw InvalidResponseException("Missing command"))
     }
 
     @JvmSynthetic
@@ -173,13 +143,7 @@ class SmmClient private constructor(private val service: Service) {
     }
 
     @JvmSynthetic
-    suspend fun assetCommandOptions(missionId: Long): AssetCommandOptions = request {
-        val data = service.assetCommandOptions(missionId)
-        for (key in listOf("assets", "commands", "requires_position")) {
-            if (data[key] !is JsonArray) throw InvalidResponseException("Missing $key")
-        }
-        gson.fromJson(data, AssetCommandOptions::class.java)
-    }
+    suspend fun assetCommandOptions(missionId: Long): AssetCommandOptions = request { service.assetCommandOptions(missionId) }
 
     @JvmSynthetic
     suspend fun missionAssetStatus(missionId: Long, assetId: Long): MissionAssetStatus? = request {
@@ -190,12 +154,8 @@ class SmmClient private constructor(private val service: Service) {
             return@request null
         }
         val body = response.textOrNull() ?: throw InvalidResponseException("Missing mission asset status")
-        val data = JsonParser.parseString(body) as? JsonObject
-        val status = data?.get("status") as? JsonObject
-        if (status?.string("status") == null || status.string("since") == null) {
-            throw InvalidResponseException("Invalid mission asset status")
-        }
-        gson.fromJson(status, MissionAssetStatus::class.java)
+        val status = (parseJson(body) as? JsonObject)?.get("status") ?: JsonNull
+        json.decodeFromJsonElement(MissionAssetStatus.serializer(), status)
     }
 
     @JvmSynthetic
@@ -203,7 +163,7 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun assetTypes() = request {
-        service.assetTypes().types ?: throw InvalidResponseException("Missing asset types")
+        service.assetTypes().types
     }
 
     @JvmSynthetic
@@ -214,11 +174,7 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun missionDetails(missionId: Long): MissionDetails = request {
-        val data = service.missionDetails(missionId)
-        if (data["mission"] !is JsonObject || data["mission_users"] !is JsonArray ||
-            data["mission_organizations"] !is JsonArray || data.string("me") == null
-        ) throw InvalidResponseException("Incomplete mission details")
-        val details = gson.fromJson(data, MissionDetails::class.java)
+        val details = service.missionDetails(missionId)
         if (details.mission.id != missionId) throw InvalidResponseException("Unexpected mission ID")
         details
     }
@@ -259,12 +215,12 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun missions(only: MissionFilter = MissionFilter.ALL) = request {
-        service.missions(only.name.lowercase()).missions ?: throw InvalidResponseException("Missing missions")
+        service.missions(only.name.lowercase()).missions
     }
 
     @JvmSynthetic
     suspend fun missionAssets(missionId: Long, includeRemoved: Boolean = false) = request {
-        service.missionAssets(missionId, includeRemoved).assets ?: throw InvalidResponseException("Missing mission assets")
+        service.missionAssets(missionId, includeRemoved).assets
     }
 
     @JvmSynthetic
@@ -279,7 +235,7 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun missionAssetStatusValues() = request {
-        service.missionAssetStatusValues().values ?: throw InvalidResponseException("Missing mission status values")
+        service.missionAssetStatusValues().values
     }
 
     @JvmSynthetic
@@ -301,7 +257,7 @@ class SmmClient private constructor(private val service: Service) {
         when (body) {
             "Continue" -> null
             "", "null" -> throw InvalidResponseException("Missing position response")
-            else -> gson.fromJson(body, AssetCommand::class.java)
+            else -> parseCommand(parseJson(body))
         }
     }
 
@@ -440,13 +396,9 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmSynthetic
     suspend fun missionTimeline(missionId: Long, filter: TimelineFilter = TimelineFilter()) = request {
-        val data = service.missionTimeline(missionId, filter.parameters())
-        val record = data["mission"] as? JsonObject ?: throw InvalidResponseException("Missing timeline mission")
-        val mission = gson.fromJson(record, Mission::class.java)
-        if (mission.id != missionId || record.string("name") == null || record.string("creator") == null) {
-            throw InvalidResponseException("Invalid timeline mission")
-        }
-        MissionTimeline(mission, data.timelineEntries())
+        val timeline = service.missionTimeline(missionId, filter.parameters())
+        if (timeline.mission.id != missionId) throw InvalidResponseException("Unexpected mission ID")
+        timeline
     }
 
     @JvmSynthetic
@@ -471,7 +423,7 @@ class SmmClient private constructor(private val service: Service) {
         }
         require(fields.isNotEmpty()) { "Supply at least one timeline change" }
         val result = service.updateTimelineEntry(missionId, entryId, fields)
-        if (result.string("status") != "updated") throw InvalidResponseException("Timeline update was not confirmed")
+        if (result["status"].stringOrNull() != "updated") throw InvalidResponseException("Timeline update was not confirmed")
     }
 
     @JvmSynthetic

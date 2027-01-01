@@ -1,6 +1,11 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.*
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 
 data class MapFeature(
     val id: Long,
@@ -16,26 +21,27 @@ data class MapFeature(
 
 private fun invalid(field: String): Nothing = throw InvalidResponseException("Invalid GeoJSON $field")
 
-private fun JsonElement?.number(): Double =
-    (this as? JsonPrimitive)?.takeIf { it.isNumber }?.asDouble?.takeIf { it.isFinite() }
-        ?: invalid("coordinate")
+private fun JsonElement?.number(): Double = numberOrNull()?.content?.toDouble() ?: invalid("coordinate")
+
+// JSON elements compare numbers as text, so 172 and 172.0 would differ.
+private fun JsonElement.numbers() = (this as? JsonArray ?: invalid("position")).map { it.number() }
 
 private fun MutableList<Waypoint>.collectPoints(kind: String, coords: JsonElement?) {
     val parts = coords as? JsonArray ?: invalid("coordinates")
-    if (parts.size() == 0) invalid("coordinates")
+    if (parts.isEmpty()) invalid("coordinates")
     val child = when (kind) {
         "Point" -> {
-            if (parts.size() < 2) invalid("point")
+            if (parts.size < 2) invalid("point")
             val lon = parts[0].number()
             val lat = parts[1].number()
             if (lat !in -90.0..90.0 || lon !in -180.0..180.0) invalid("position")
-            for (i in 2 until parts.size()) parts[i].number()
+            for (i in 2 until parts.size) parts[i].number()
             add(Waypoint(lat, lon))
             return
         }
         "MultiPoint" -> "Point"
         "LineString" -> {
-            if (parts.size() < 2) invalid("line")
+            if (parts.size < 2) invalid("line")
             "Point"
         }
         "MultiLineString" -> "LineString"
@@ -43,7 +49,7 @@ private fun MutableList<Waypoint>.collectPoints(kind: String, coords: JsonElemen
         "Polygon" -> {
             for (part in parts) {
                 val ring = part as? JsonArray ?: invalid("ring")
-                if (ring.size() < 4 || ring.first() != ring.last()) invalid("ring")
+                if (ring.size < 4 || ring.first().numbers() != ring.last().numbers()) invalid("ring")
                 collectPoints("LineString", ring)
             }
             return
@@ -53,19 +59,16 @@ private fun MutableList<Waypoint>.collectPoints(kind: String, coords: JsonElemen
     for (part in parts) collectPoints(child, part)
 }
 
-private fun JsonElement.toValue(): Any? = when {
-    isJsonNull -> null
-    isJsonObject -> asJsonObject.toMap()
-    isJsonArray -> asJsonArray.map { it.toValue() }
-    asJsonPrimitive.isBoolean -> asBoolean
-    asJsonPrimitive.isNumber -> asString.toLongOrNull() ?: asDouble
-    else -> asString
+private fun JsonElement.toValue(): Any? = when (this) {
+    is JsonNull -> null
+    is JsonObject -> toMap()
+    is JsonArray -> map { it.toValue() }
+    is JsonPrimitive -> if (isString) content else booleanOrNull ?: wholeNumberOrNull() ?: number()
 }
 
-private fun JsonObject.toMap(): Map<String, Any?> = entrySet().associate { it.key to it.value.toValue() }
+private fun JsonObject.toMap(): Map<String, Any?> = mapValues { it.value.toValue() }
 
-private fun JsonElement.featureId(): Long =
-    (this as? JsonPrimitive)?.asString?.toLongOrNull()?.takeIf { it > 0 } ?: invalid("feature ID")
+private fun JsonElement.featureId(): Long = idOrNull() ?: invalid("feature ID")
 
 internal fun parseFeature(element: JsonElement): MapFeature {
     val feature = element as? JsonObject ?: invalid("feature")
@@ -79,14 +82,14 @@ internal fun parseFeature(element: JsonElement): MapFeature {
 
 private fun parseGeometry(feature: JsonObject, properties: JsonObject): SearchPreview {
     val geometry = feature["geometry"] as? JsonObject ?: invalid("geometry")
-    val kind = (geometry["type"] as? JsonPrimitive)?.asString ?: invalid("geometry type")
+    val kind = geometry["type"].stringOrNull() ?: invalid("geometry type")
     val points = buildList { collectPoints(kind, geometry["coordinates"]) }
     return SearchPreview(kind, points, properties.toMap(), geometry.toMap())
 }
 
 internal fun parsePreview(body: String): SearchPreview {
     // Unsaved Django search features have no usable ID.
-    val collection = JsonParser.parseString(body) as? JsonObject ?: invalid("collection")
+    val collection = parseJson(body) as? JsonObject ?: invalid("collection")
     val features = collection["features"] as? JsonArray ?: invalid("features")
     val feature = features.singleOrNull() as? JsonObject ?: invalid("preview")
     val properties = feature["properties"] as? JsonObject ?: invalid("properties")
@@ -94,7 +97,7 @@ internal fun parsePreview(body: String): SearchPreview {
 }
 
 internal fun parseFeatures(body: String, expectedType: String? = null): List<MapFeature> {
-    val collection = JsonParser.parseString(body) as? JsonObject ?: invalid("collection")
+    val collection = parseJson(body) as? JsonObject ?: invalid("collection")
     val features = collection["features"] as? JsonArray ?: invalid("features")
     return features.map {
         val feature = parseFeature(it)
