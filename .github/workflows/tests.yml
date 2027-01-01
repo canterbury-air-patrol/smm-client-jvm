@@ -2,6 +2,11 @@ name: JVM tests
 
 on:
   pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Notice SMM releases that break the client.
+    - cron: '17 18 * * 1'
   workflow_call:
 
 permissions:
@@ -22,13 +27,24 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Run Kotlin and Java tests
-        run: ./gradlew test
+      - name: Run tests, formatting and API checks
+        run: ./gradlew build
+
+      - name: Generate the release documentation and metadata
+        run: ./gradlew dokkaGeneratePublicationHtml generatePomFileForMavenPublication
 
   integration:
-    name: SMM and PostGIS integration tests
+    name: Integration tests (${{ matrix.server }} SMM)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - server: pinned
+            image: ''
+          - server: latest
+            image: canterburyairpatrol/search-management-map:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,4 +57,7 @@ jobs:
           cache: gradle
 
       - name: Run live integration tests
+        env:
+          # An empty value selects the digest in integration/compose.yaml.
+          SMM_IMAGE: ${{ matrix.image }}
         run: ./test-integration.sh
