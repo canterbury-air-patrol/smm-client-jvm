@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.java.net.cookiejar.JavaNetCookieJar
 import okhttp3.ResponseBody
@@ -42,18 +43,24 @@ internal fun asyncAction(block: suspend () -> Unit): CompletableFuture<Void?> = 
     null
 }
 
-class SmmClient private constructor(private val service: Service) {
+/**
+ * One SMM server and session or device token.
+ *
+ * Close the client when it is no longer needed. Idle connection threads can otherwise keep a JVM
+ * running for about a minute. Calls already in progress are allowed to finish.
+ */
+class SmmClient private constructor(private val service: Service, private val owned: OkHttpClient?) : AutoCloseable {
     val maps = MissionMaps(service)
 
     companion object {
-        private fun service(url: String, cookies: CookieManager?, token: String?): Service {
-            val base = url.toHttpUrl()
-            require(base.isHttps || base.host == "127.0.0.1") { "Use HTTPS or loopback for tests" }
-            require(base.username.isEmpty() && base.password.isEmpty() && base.query == null && base.fragment == null)
-            val http = OkHttpClient.Builder()
+        private fun service(url: String, cookies: CookieManager?, token: String?, base: OkHttpClient): Service {
+            val root = url.toHttpUrl()
+            require(root.isHttps || root.host == "127.0.0.1") { "Use HTTPS or loopback for tests" }
+            require(root.username.isEmpty() && root.password.isEmpty() && root.query == null && root.fragment == null)
+            val http = base.newBuilder()
                 .followRedirects(false)
                 .retryOnConnectionFailure(false)
-            if (cookies != null) http.cookieJar(JavaNetCookieJar(cookies))
+                .cookieJar(if (cookies != null) JavaNetCookieJar(cookies) else CookieJar.NO_COOKIES)
             http.addInterceptor { chain ->
                 val original = chain.request()
                 val builder = original.newBuilder()
@@ -71,22 +78,46 @@ class SmmClient private constructor(private val service: Service) {
                 chain.proceed(builder.build())
             }
             return Retrofit.Builder()
-                .baseUrl(base.toString().trimEnd('/') + "/")
+                .baseUrl(root.toString().trimEnd('/') + "/")
                 .client(http.build())
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build().create(Service::class.java)
         }
 
-        @JvmStatic
-        fun withToken(url: String, token: String): SmmClient {
-            require(token.isNotBlank() && token.all { it.code in 33..126 }) { "Expected a raw SMM token" }
-            return SmmClient(service(url, null, token))
+        private fun release(http: OkHttpClient) {
+            http.dispatcher.executorService.shutdown()
+            http.connectionPool.evictAll()
         }
 
+        /**
+         * Supply [http] to set timeouts, trust a private certificate authority or share connections.
+         * The caller remains responsible for closing it. Its cookies are not used, and redirects and
+         * connection retries are always disabled.
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun withToken(url: String, token: String, http: OkHttpClient? = null): SmmClient {
+            require(token.isNotBlank() && token.all { it.code in 33..126 }) { "Expected a raw SMM token" }
+            val base = http ?: OkHttpClient()
+            return SmmClient(service(url, null, token, base), base.takeIf { http == null })
+        }
+
+        /** See [withToken] for the use of [http]. */
         @JvmSynthetic
-        suspend fun login(url: String, username: String, password: String): SmmClient = request {
+        suspend fun login(url: String, username: String, password: String, http: OkHttpClient? = null): SmmClient {
+            val base = http ?: OkHttpClient()
+            val owned = base.takeIf { http == null }
+            var client: SmmClient? = null
+            try {
+                return SmmClient(signIn(url, username, password, base), owned).also { client = it }
+            } finally {
+                if (client == null) owned?.let(::release)
+            }
+        }
+
+        private suspend fun signIn(url: String, username: String, password: String, http: OkHttpClient) = request {
             val cookies = CookieManager()
-            val service = service(url, cookies, null)
+            val service = service(url, cookies, null, http)
             service.loginPage()
             val initialSession = cookies.cookieStore.cookies.firstOrNull { it.name == "sessionid" }?.value
             val response = service.login(username, password)
@@ -96,12 +127,18 @@ class SmmClient private constructor(private val service: Service) {
             if (response.code() != 302 || session.isNullOrBlank() || session == initialSession) {
                 throw LoginException()
             }
-            SmmClient(service)
+            service
         }
 
         @JvmStatic
-        fun loginAsync(url: String, username: String, password: String) =
-            asyncCall { login(url, username, password) }
+        @JvmOverloads
+        fun loginAsync(url: String, username: String, password: String, http: OkHttpClient? = null) =
+            asyncCall { login(url, username, password, http) }
+    }
+
+    /** Release threads and idle connections, unless the caller supplied the HTTP client. */
+    override fun close() {
+        owned?.let(::release)
     }
 
     @JvmSynthetic
