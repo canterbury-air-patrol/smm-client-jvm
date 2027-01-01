@@ -14,6 +14,7 @@ class MissionMapsTest {
     private val maps by lazy { SmmClient.withToken("http://127.0.0.1:${server.port}/smm", "device").maps }
 
     @Before fun start() = server.start()
+
     @After fun stop() = server.close()
 
     private fun reply(vararg features: String) {
@@ -149,8 +150,10 @@ class MissionMapsTest {
             assertEquals("/smm/mission/4/image/list/$filter/", server.takeRequest().target)
         }
         val bytes = byteArrayOf(0, -1, 42)
-        server.enqueue(MockResponse.Builder().addHeader("Content-Type", "image/jpeg")
-            .body(okio.Buffer().write(bytes)).build())
+        server.enqueue(
+            MockResponse.Builder().addHeader("Content-Type", "image/jpeg")
+                .body(okio.Buffer().write(bytes)).build(),
+        )
         assertArrayEquals(bytes, maps.image(9, thumbnail = true))
         val thumb = server.takeRequest()
         assertEquals("/smm/image/9/thumbnail/", thumb.target)

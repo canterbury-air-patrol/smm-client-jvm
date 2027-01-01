@@ -18,16 +18,19 @@ class TimelineTest {
     private val mission = """{"id":5,"name":"Coast","creator":"Sam"}"""
 
     @Before fun startServer() = server.start()
+
     @After fun stopServer() = server.close()
 
     private fun reply(body: String) = server.enqueue(MockResponse.Builder().body(body).build())
 
     @Test fun fetchesTimelineWithFiltersAndPermissions() = runBlocking {
-        reply("""{"mission":$mission,"timeline":[
+        reply(
+            """{"mission":$mission,"timeline":[
             {"id":4,"creator":"Lee","timestamp":"$start","event_type_code":"acs","event_type":"Asset Command Sent",
              "message":"Return","url":null,"can_edit":false},
             {"id":9,"creator":"Sam","timestamp":"$start","event_type_code":"usr","event_type":"User defined Event",
-             "message":"Observation","url":"/image/9/full/","can_edit":true}]}""")
+             "message":"Observation","url":"/image/9/full/","can_edit":true}]}""",
+        )
         val result = client.timeline.get(5)
         assertEquals("Coast", result.mission.name)
         assertEquals(listOf(4L, 9L), result.entries.map { it.id })

@@ -1,11 +1,11 @@
 package org.canterburyairpatrol.smm
 
-import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.future
 import okhttp3.ResponseBody
 import retrofit2.Response
+import java.util.concurrent.CompletableFuture
 
 internal fun Response<ResponseBody>.textOrNull(): String? {
     if (!isSuccessful) throw failure()

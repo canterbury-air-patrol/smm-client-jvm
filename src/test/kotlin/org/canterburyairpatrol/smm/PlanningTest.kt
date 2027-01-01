@@ -15,6 +15,7 @@ class PlanningTest {
     private val client by lazy { SmmClient.withToken(base, "device") }
 
     @Before fun start() = server.start()
+
     @After fun stop() = server.close()
 
     private fun reply(body: String) = server.enqueue(MockResponse.Builder().body(body).build())
@@ -27,10 +28,12 @@ class PlanningTest {
         server.takeRequest()
         server.takeRequest()
         redirect("/mission/42/details/")
-        reply("""{"mission":{"id":42,"name":"Coast","creator":"Lee","started":"2026-02-01T10:00:00Z"},
+        reply(
+            """{"mission":{"id":42,"name":"Coast","creator":"Lee","started":"2026-02-01T10:00:00Z"},
             "me":"Lee","admin":true,"can_add_users":true,"can_add_organizations":true,
             "mission_users":[{"user_id":7,"user":"Lee","permissions":{"admin":true}}],
-            "mission_organizations":[{"organization":{"id":8,"name":"CAP"},"permissions":{"add_user":true}}]}""")
+            "mission_organizations":[{"organization":{"id":8,"name":"CAP"},"permissions":{"add_user":true}}]}""",
+        )
         redirect("/smm/mission/42/details/")
         val id = session.missions.create("Coast", "Air & sea")!!
         assertEquals(42L, id)
@@ -51,10 +54,12 @@ class PlanningTest {
     }
 
     @Test fun readsMissionCreatedWithToken() {
-        server.enqueue(MockResponse.Builder().code(201).addHeader("Content-Type", "application/json").body(
-            """{"mission":{"id":42,"name":"Coast","description":"","started":"2026-12-30T09:41:06.507Z",
+        server.enqueue(
+            MockResponse.Builder().code(201).addHeader("Content-Type", "application/json").body(
+                """{"mission":{"id":42,"name":"Coast","description":"","started":"2026-12-30T09:41:06.507Z",
                 "creator":"Lee","closed":null,"closed_by":null,"admin":true}}""",
-        ).build())
+            ).build(),
+        )
         assertEquals(42L, runBlocking { client.missions.create("Coast") })
         server.enqueue(MockResponse.Builder().code(201).body("""{"mission":{"name":"Coast"}}""").build())
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.missions.create("Coast") } }

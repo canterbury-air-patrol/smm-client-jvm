@@ -1,7 +1,6 @@
 package org.canterburyairpatrol.smm
 
 import kotlinx.serialization.json.JsonObject
-import retrofit2.Response
 
 /** Assets the user or token can operate: status, commands and positions. */
 class AssetOperations internal constructor(private val service: Service) {
