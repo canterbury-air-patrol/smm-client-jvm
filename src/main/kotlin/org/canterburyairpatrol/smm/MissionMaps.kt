@@ -40,11 +40,18 @@ class MissionMaps internal constructor(private val service: Service) {
         result
     }
 
+    /**
+     * An asset's track, newest position first. Supply [from] to fetch only later positions.
+     *
+     * SMM rounds the times it returns down to a millisecond, so polling from the last
+     * [MapFeature.createdAt] can repeat that position. Discard IDs already seen.
+     */
     @JvmSynthetic
     suspend fun assetHistory(missionId: Long, assetId: Long, from: Instant? = null) = request {
         service.assetHistory(missionId, assetId, from?.toString()).use { parseFeatures(it.string(), "Point") }
     }
 
+    /** A user's track, in the order and with the use of [from] described for [assetHistory]. */
     @JvmSynthetic
     suspend fun userHistory(missionId: Long, username: String, from: Instant? = null) = request {
         service.userHistory(missionId, username, from?.toString()).use { parseFeatures(it.string(), "Point") }

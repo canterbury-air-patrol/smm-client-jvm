@@ -190,7 +190,7 @@ Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current poin
 
 Each `MapFeature` exposes its ID, label, geometry type, ordered waypoints, properties and raw geometry. Use `client.maps.feature(id)` for a single user-drawn feature. Search and position IDs belong to separate resources.
 
-Use `assetHistory(missionId, assetId)` and `userHistory(missionId, username)` on `client.maps` for tracks in server order. Supply an optional `Instant` to fetch samples strictly after that time. Java callers use `client.getMaps().layerAsync(missionId, MapLayer.LINES)` and the equivalent async methods.
+Use `assetHistory(missionId, assetId)` and `userHistory(missionId, username)` on `client.maps` for tracks with the newest position first. Use `asReversed()` to draw them in travel order. Supply an optional `Instant` to fetch later samples. SMM rounds returned times down to a millisecond, so polling from the last `createdAt` can repeat that sample. Discard IDs you already have. Java callers use `client.getMaps().layerAsync(missionId, MapLayer.LINES)` and the equivalent async methods.
 
 ### Drawing and editing
 
