@@ -28,7 +28,7 @@ class TimelineTest {
              "message":"Return","url":null,"can_edit":false},
             {"id":9,"creator":"Sam","timestamp":"$start","event_type_code":"usr","event_type":"User defined Event",
              "message":"Observation","url":"/image/9/full/","can_edit":true}]}""")
-        val result = client.missionTimeline(5)
+        val result = client.timeline.get(5)
         assertEquals("Coast", result.mission.name)
         assertEquals(listOf(4L, 9L), result.entries.map { it.id })
         assertEquals("acs", result.entries.first().eventTypeCode)
@@ -41,7 +41,7 @@ class TimelineTest {
         reply("""{"mission":$mission,"timeline":[]}""")
         val end = start.plusSeconds(3600)
         val filter = TimelineFilter(start, end, "A B", "acr", "a+b & c", TimelineOrder.ASC)
-        assertTrue(client.missionTimeline(5, filter).entries.isEmpty())
+        assertTrue(client.timeline.get(5, filter).entries.isEmpty())
         val request = server.takeRequest()
         assertEquals("Bearer device", request.headers["Authorization"])
         assertEquals(start.toString(), request.url.queryParameter("start"))
@@ -61,9 +61,9 @@ class TimelineTest {
         reply("Done")
         reply("""{"status":"updated"}""")
         server.enqueue(MockResponse.Builder().code(204).build())
-        session.addTimelineEntry(5, "A & B", "/image/9/full/", start)
-        session.updateTimelineEntry(5, 9, url = "", timestamp = start.plusSeconds(60))
-        session.deleteTimelineEntry(5, 9)
+        session.timeline.add(5, "A & B", "/image/9/full/", start)
+        session.timeline.update(5, 9, url = "", timestamp = start.plusSeconds(60))
+        session.timeline.delete(5, 9)
         val post = server.takeRequest()
         assertEquals("POST", post.method)
         assertEquals("/smm/mission/5/timeline/", post.target)
@@ -83,16 +83,16 @@ class TimelineTest {
 
     @Test fun rejectsInvalidRequestsResponsesAndForbiddenEdits() {
         assertThrows(IllegalArgumentException::class.java) { TimelineFilter(start.plusSeconds(1), start) }
-        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.addTimelineEntry(5, " ") } }
-        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.updateTimelineEntry(5, 9) } }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.timeline.add(5, " ") } }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.timeline.update(5, 9) } }
         assertEquals(0, server.requestCount)
         reply("""{"mission":$mission,"timeline":[{}]}""")
-        assertThrows(InvalidResponseException::class.java) { runBlocking { client.missionTimeline(5) } }
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.timeline.get(5) } }
         reply("Failed")
-        assertThrows(InvalidResponseException::class.java) { runBlocking { client.addTimelineEntry(5, "Test") } }
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.timeline.add(5, "Test") } }
         server.enqueue(MockResponse.Builder().code(403).build())
         val error = assertThrows(SmmHttpException::class.java) {
-            runBlocking { client.updateTimelineEntry(5, 9, "Edit") }
+            runBlocking { client.timeline.update(5, 9, "Edit") }
         }
         assertEquals(403, error.status)
     }

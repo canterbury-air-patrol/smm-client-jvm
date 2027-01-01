@@ -21,34 +21,34 @@ class SmmIntegrationTest {
 
     @Test fun missionAndDeviceWorkflow() = runBlocking {
         val client = login()
-        val asset = client.assets().single { it.name == "JVM Tracker" }
+        val asset = client.assets.list().single { it.name == "JVM Tracker" }
         val device = SmmClient.withToken(url, System.getenv("SMM_TEST_TOKEN"))
         val grant = device.tokenInfo()
         assertEquals("asset", grant.scopeType)
         assertEquals(asset.id, grant.assetId)
         assertTrue(grant.canRead && grant.canWrite)
-        val id = checkNotNull(client.createMission("Integration flight", "SMM JVM"))
-        assertTrue(client.missionDetails(id).admin)
-        assertTrue(client.activeMissions().any { it.id == id })
-        val ready = client.assetStatusValues().single { it.name == "JVM Ready" }
-        client.setAssetStatus(asset.id, ready.id, "Checked")
-        assertEquals(ready.name, client.assetStatus(asset.id)?.status)
-        client.addMissionAsset(id, asset.id)
-        assertEquals(asset.id, client.missionAssets(id).single().id)
-        assertEquals(id, device.assetMission(asset.id).missionId)
-        val searching = client.missionAssetStatusValues().single { it.name == "JVM Searching" }
-        client.setMissionAssetStatus(id, asset.id, searching.id, "Airborne")
-        assertEquals(searching.name, client.missionAssetStatus(id, asset.id)?.status)
+        val id = checkNotNull(client.missions.create("Integration flight", "SMM JVM"))
+        assertTrue(client.missions.details(id).admin)
+        assertTrue(client.missions.active().any { it.id == id })
+        val ready = client.assets.statusValues().single { it.name == "JVM Ready" }
+        client.assets.setStatus(asset.id, ready.id, "Checked")
+        assertEquals(ready.name, client.assets.status(asset.id)?.status)
+        client.missions.addAsset(id, asset.id)
+        assertEquals(asset.id, client.missions.assets(id).single().id)
+        assertEquals(id, device.assets.mission(asset.id).missionId)
+        val searching = client.missions.assetStatusValues().single { it.name == "JVM Searching" }
+        client.missions.setAssetStatus(id, asset.id, searching.id, "Airborne")
+        assertEquals(searching.name, client.missions.assetStatus(id, asset.id)?.status)
 
-        val options = client.assetCommandOptions(id)
+        val options = client.missions.commandOptions(id)
         assertTrue("GOTO" in options.requiresPosition)
-        client.setAssetCommand(id, asset.id, "GOTO", "Inspect", origin)
-        val command = checkNotNull(device.reportAssetPosition(asset.id, position))
+        client.missions.commandAsset(id, asset.id, "GOTO", "Inspect", origin)
+        val command = checkNotNull(device.assets.reportPosition(asset.id, position))
         assertEquals("GOTO", command.action)
-        val reply = device.respondToAssetCommand(asset.id, checkNotNull(command.id), "ACK", "Received")
+        val reply = device.assets.respondToCommand(asset.id, checkNotNull(command.id), "ACK", "Received")
         assertEquals("Received", reply?.response?.message)
         assertEquals(origin, client.maps.assetHistory(id, asset.id).single().waypoints.single())
-        device.reportAssetPosition(asset.id, Position(-43.6, 172.7))
+        device.assets.reportPosition(asset.id, Position(-43.6, 172.7))
         val track = client.maps.assetHistory(id, asset.id)
         assertEquals(listOf(Waypoint(-43.6, 172.7), origin), track.map { it.waypoints.single() })
         val nextMillisecond = checkNotNull(track.last().createdAt).plusMillis(1)
@@ -60,31 +60,31 @@ class SmmIntegrationTest {
 
         val point = checkNotNull(client.maps.createFeature(id, MapDrawing.waypoint(origin, "Datum")))
         val plan = SearchPlan.sector(point.id, asset.typeId, 100)
-        val preview = client.previewSearch(plan)
-        val search = checkNotNull(client.createSearch(plan, "sector-1"))
+        val preview = client.searches.preview(plan)
+        val search = checkNotNull(client.searches.create(plan, "sector-1"))
         assertEquals(preview.waypoints, search.waypoints)
-        assertEquals(search.id, client.createSearch(plan, "sector-1")?.id)
-        client.queueSearch(search.id, asset.id)
-        assertEquals(search.id, device.nextSearch(asset.id, origin.latitude, origin.longitude)?.id)
-        assertEquals(search.id, device.beginSearch(search.id, asset.id)?.id)
-        assertEquals(search.waypoints, device.search(search.id)?.waypoints)
-        device.finishSearch(search.id, asset.id)
+        assertEquals(search.id, client.searches.create(plan, "sector-1")?.id)
+        client.searches.queue(search.id, asset.id)
+        assertEquals(search.id, device.searches.next(asset.id, origin.latitude, origin.longitude)?.id)
+        assertEquals(search.id, device.searches.begin(search.id, asset.id)?.id)
+        assertEquals(search.waypoints, device.searches.get(search.id)?.waypoints)
+        device.searches.finish(search.id, asset.id)
         assertEquals(search.id, client.maps.layer(id, MapLayer.SEARCHES_COMPLETED).single().id)
-        assertTrue(client.missionTimeline(id, TimelineFilter(action = "acr")).entries.any { it.eventTypeCode == "acr" })
-        client.closeMission(id)
-        assertNotNull(client.missionDetails(id).mission.closed)
-        assertNull(client.assetMission(asset.id).missionId)
+        assertTrue(client.timeline.get(id, TimelineFilter(action = "acr")).entries.any { it.eventTypeCode == "acr" })
+        client.missions.close(id)
+        assertNotNull(client.missions.details(id).mission.closed)
+        assertNull(client.assets.mission(asset.id).missionId)
     }
 
     @Test fun createsAndListsMissionsWithToken() = runBlocking {
         val client = SmmClient.withToken(url, System.getenv("SMM_TEST_MISSION_TOKEN"))
-        val id = checkNotNull(client.createMission("Token flight", "Created by a token"))
-        assertEquals("Token flight", client.activeMissions().single { it.id == id }.name)
+        val id = checkNotNull(client.missions.create("Token flight", "Created by a token"))
+        assertEquals("Token flight", client.missions.active().single { it.id == id }.name)
     }
 
     @Test fun editsDrawingsAndNotes() = runBlocking {
         val client = login()
-        val id = checkNotNull(client.createMission("Field notes"))
+        val id = checkNotNull(client.missions.create("Field notes"))
         val maps = client.maps
         val vertices = listOf(origin, Waypoint(-43.51, 172.61), Waypoint(-43.51, 172.6))
         val line = checkNotNull(maps.createFeature(id, MapDrawing.line(vertices, "Track")))
@@ -97,19 +97,19 @@ class SmmIntegrationTest {
         maps.deleteFeature(area.id)
         assertTrue(maps.layer(id, MapLayer.POLYGONS).isEmpty())
 
-        client.addTimelineEntry(id, "Crew arrived", "/data/usergeo/${edited.id}/")
+        client.timeline.add(id, "Crew arrived", "/data/usergeo/${edited.id}/")
         val filter = TimelineFilter(action = "usr")
-        val note = client.missionTimeline(id, filter).entries.single()
+        val note = client.timeline.get(id, filter).entries.single()
         assertTrue(note.canEdit)
-        client.updateTimelineEntry(id, note.id, "Crew departed", "")
-        assertEquals("Crew departed", client.missionTimeline(id, filter).entries.single().message)
-        client.deleteTimelineEntry(id, note.id)
-        assertTrue(client.missionTimeline(id, filter).entries.isEmpty())
+        client.timeline.update(id, note.id, "Crew departed", "")
+        assertEquals("Crew departed", client.timeline.get(id, filter).entries.single().message)
+        client.timeline.delete(id, note.id)
+        assertTrue(client.timeline.get(id, filter).entries.isEmpty())
     }
 
     @Test fun uploadsAndRetrievesPhoto() = runBlocking {
         val client = login()
-        val id = checkNotNull(client.createMission("Photo test"))
+        val id = checkNotNull(client.missions.create("Photo test"))
         val image = ByteArrayOutputStream().apply {
             ImageIO.write(BufferedImage(256, 128, BufferedImage.TYPE_INT_RGB), "png", this)
         }.toByteArray()
