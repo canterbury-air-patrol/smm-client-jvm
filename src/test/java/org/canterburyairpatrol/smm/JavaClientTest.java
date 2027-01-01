@@ -3,10 +3,32 @@ package org.canterburyairpatrol.smm;
 import mockwebserver3.MockResponse;
 import mockwebserver3.MockWebServer;
 import org.junit.Test;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import static org.junit.Assert.*;
 
 public class JavaClientTest {
+    @Test public void cancellingAnActionAbortsItsRequest() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            server.setSoTimeout(5000);
+            SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getLocalPort(), "device");
+            CompletableFuture<Void> deletion = client.deleteSearchAsync(31);
+            try (Socket connection = server.accept()) {
+                connection.setSoTimeout(5000);
+                InputStream request = connection.getInputStream();
+                assertTrue(request.read() >= 0);
+                deletion.cancel(true);
+                // The stream ends only if the client hangs up. Otherwise this read times out.
+                request.transferTo(OutputStream.nullOutputStream());
+            }
+        }
+    }
+
     @Test public void readsTokenGrant() throws Exception {
         try (MockWebServer server = new MockWebServer()) {
             server.start();
