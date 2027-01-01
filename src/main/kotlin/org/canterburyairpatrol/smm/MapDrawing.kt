@@ -14,9 +14,12 @@ class MapDrawing private constructor(
         @JvmStatic
         fun waypoint(point: Waypoint, label: String): MapDrawing {
             point.validate()
-            return MapDrawing("pois", "Point", mapOf(
-                "lat" to point.latitude.toString(), "lon" to point.longitude.toString(), "label" to label,
-            ))
+            return MapDrawing(
+                "pois", "Point",
+                mapOf(
+                    "lat" to point.latitude.toString(), "lon" to point.longitude.toString(), "label" to label,
+                ),
+            )
         }
 
         @JvmStatic

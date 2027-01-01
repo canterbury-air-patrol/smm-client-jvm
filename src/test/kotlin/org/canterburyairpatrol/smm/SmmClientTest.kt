@@ -23,16 +23,19 @@ class SmmClientTest {
     private val client by lazy { SmmClient.withToken(base, "secret") }
 
     @Before fun start() = server.start()
+
     @After fun stop() = server.close()
 
     private fun reply(body: String) = server.enqueue(MockResponse.Builder().body(body).build())
 
     @Test fun sessionRotatesCsrfAndEncodesUsername() = runBlocking {
         server.enqueue(MockResponse.Builder().addHeader("Set-Cookie", "csrftoken=first; Path=/").build())
-        server.enqueue(MockResponse.Builder().code(302)
-            .addHeader("Set-Cookie", "csrftoken=second; Path=/")
-            .addHeader("Set-Cookie", "sessionid=abc; Path=/")
-            .addHeader("Location", "/").build())
+        server.enqueue(
+            MockResponse.Builder().code(302)
+                .addHeader("Set-Cookie", "csrftoken=second; Path=/")
+                .addHeader("Set-Cookie", "sessionid=abc; Path=/")
+                .addHeader("Location", "/").build(),
+        )
         reply("Okay")
         val session = SmmClient.login(base, "a b", "p&ss")
         session.missions.reportUserPosition(5, "a b", position)
@@ -230,8 +233,10 @@ class SmmClientTest {
     }
 
     @Test fun readsCommandAndResponseWithoutReportingPosition() = runBlocking {
-        reply("""{"command":{"id":2,"issued_by":"Sam","action_txt":"Return","latitude":-43,"longitude":172,
-            "response":{"by":"Alex","type":"ACK","message":"Returning"}}}""")
+        reply(
+            """{"command":{"id":2,"issued_by":"Sam","action_txt":"Return","latitude":-43,"longitude":172,
+            "response":{"by":"Alex","type":"ACK","message":"Returning"}}}""",
+        )
         val command = client.assets.command(7)!!
         assertEquals("/smm/assets/7/command/", server.takeRequest().target)
         assertEquals("Return", command.actionText)
@@ -295,7 +300,9 @@ class SmmClientTest {
         for (path in listOf(
             "assets/assettypes/", "mission/list/?only=all", "mission/list/?only=closed",
             "mission/5/assets/?include_removed=true", "mission/asset/status/values/",
-        )) assertEquals("/smm/$path", server.takeRequest().target)
+        )) {
+            assertEquals("/smm/$path", server.takeRequest().target)
+        }
     }
 
     @Test fun managesAssignmentsWithoutFollowingRedirects() = runBlocking {
@@ -364,8 +371,10 @@ class SmmClientTest {
     }
 
     @Test fun commandOptionsAndReplyUseServerCodesAndCommandId() = runBlocking {
-        reply("""{"assets":[{"id":7,"name":"Aircraft"}],"commands":[{"value":"GOTO","label":"Goto position"}],
-            "requires_position":["GOTO"]}""")
+        reply(
+            """{"assets":[{"id":7,"name":"Aircraft"}],"commands":[{"value":"GOTO","label":"Goto position"}],
+            "requires_position":["GOTO"]}""",
+        )
         val options = client.missions.commandOptions(5)
         assertEquals("/smm/mission/5/assets/command/set/", server.takeRequest().target)
         assertEquals(options.commands.single().value, options.requiresPosition.single())

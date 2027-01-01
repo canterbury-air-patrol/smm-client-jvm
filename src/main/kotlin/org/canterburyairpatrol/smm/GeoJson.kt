@@ -18,6 +18,7 @@ data class MapFeature internal constructor(
 ) {
     val description: String? get() = properties["description"] as? String
     val priority: Boolean? get() = properties["priority"] as? Boolean
+
     /** When the feature was drawn or its position was recorded. */
     val createdAt: Instant? get() = (properties["created_at"] as? String)?.instantOrNull()
     val label: String? get() = properties["label"] as? String

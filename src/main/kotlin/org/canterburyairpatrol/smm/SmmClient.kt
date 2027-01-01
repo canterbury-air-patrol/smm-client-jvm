@@ -1,7 +1,5 @@
 package org.canterburyairpatrol.smm
 
-import java.io.IOException
-import java.net.CookieManager
 import okhttp3.CookieJar
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -9,6 +7,8 @@ import okhttp3.OkHttpClient
 import okhttp3.java.net.cookiejar.JavaNetCookieJar
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.IOException
+import java.net.CookieManager
 
 /**
  * One SMM server and session or device token.

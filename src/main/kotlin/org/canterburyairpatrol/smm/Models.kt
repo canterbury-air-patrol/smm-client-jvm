@@ -62,6 +62,7 @@ data class MissionMember internal constructor(
 @Serializable
 @ConsistentCopyVisibility
 data class MissionOrganization internal constructor(val organization: OrganizationSummary, val permissions: MissionPermissions)
+
 @Serializable
 @ConsistentCopyVisibility
 data class OrganizationSummary internal constructor(val id: Long, val name: String)
@@ -99,6 +100,7 @@ data class AssetStatus internal constructor(val status: String, val inop: Boolea
 @Serializable
 @ConsistentCopyVisibility
 data class CommandTarget internal constructor(val id: Long, val name: String)
+
 @Serializable
 @ConsistentCopyVisibility
 data class CommandChoice internal constructor(val value: String, val label: String)

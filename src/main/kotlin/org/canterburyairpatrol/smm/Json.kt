@@ -67,7 +67,9 @@ internal fun parseCommand(element: JsonElement): AssetCommand? {
     if (command.latitude != null || command.longitude != null) {
         if (command.latitude == null || command.longitude == null ||
             command.latitude !in -90.0..90.0 || command.longitude !in -180.0..180.0
-        ) throw SerializationException("Invalid command position")
+        ) {
+            throw SerializationException("Invalid command position")
+        }
     }
     return command
 }

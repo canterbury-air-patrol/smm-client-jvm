@@ -10,15 +10,19 @@ import retrofit2.http.*
 
 @Serializable
 internal data class Assets(val assets: List<Asset>)
+
 @Serializable
 internal data class Missions(val missions: List<Mission>)
 
 @Serializable
 internal data class AssetTypes(@SerialName("asset_types") val types: List<AssetType>)
+
 @Serializable
 internal data class MissionAssets(val assets: List<MissionAsset>)
+
 @Serializable
 internal data class MissionStatusValues(val values: List<MissionAssetStatusValue>)
+
 @Serializable
 internal data class StatusValues(val values: List<AssetStatusValue>)
 
