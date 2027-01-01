@@ -3,6 +3,8 @@ package org.canterburyairpatrol.smm
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
@@ -13,6 +15,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.format.DateTimeParseException
 
 /** Absent nullable fields are null. Any other absent field without a default is an error. */
 internal val json = Json {
@@ -31,6 +36,24 @@ internal fun JsonElement?.numberOrNull(): JsonPrimitive? =
     (this as? JsonPrimitive)?.takeIf { !it.isString && it !is JsonNull && it.content.toDoubleOrNull()?.isFinite() == true }
 
 internal fun JsonElement?.wholeNumberOrNull(): Long? = numberOrNull()?.longOrNull
+
+internal object InstantSerializer : KSerializer<Instant> {
+    override val descriptor = PrimitiveSerialDescriptor("java.time.Instant", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: Instant) = encoder.encodeString(value.toString())
+
+    override fun deserialize(decoder: Decoder): Instant {
+        val text = decoder.decodeString()
+        return text.instantOrNull() ?: throw SerializationException("Invalid timestamp '$text'")
+    }
+}
+
+/** The server may send UTC or a numeric offset. */
+internal fun String.instantOrNull(): Instant? = try {
+    OffsetDateTime.parse(this).toInstant()
+} catch (_: DateTimeParseException) {
+    null
+}
 
 /** SMM uses an empty object when there is no pending command. */
 internal fun parseCommand(element: JsonElement): AssetCommand? {

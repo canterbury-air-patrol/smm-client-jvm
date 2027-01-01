@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import java.time.Instant
 
 data class MapFeature(
     val id: Long,
@@ -16,6 +17,8 @@ data class MapFeature(
 ) {
     val description: String? get() = properties["description"] as? String
     val priority: Boolean? get() = properties["priority"] as? Boolean
+    /** When the feature was drawn or its position was recorded. */
+    val createdAt: Instant? get() = (properties["created_at"] as? String)?.instantOrNull()
     val label: String? get() = properties["label"] as? String
 }
 

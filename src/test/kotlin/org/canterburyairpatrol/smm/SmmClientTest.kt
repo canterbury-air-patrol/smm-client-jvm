@@ -14,6 +14,7 @@ import org.junit.Test
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.time.Duration
+import java.time.Instant
 
 class SmmClientTest {
     private val server = MockWebServer()
@@ -211,7 +212,7 @@ class SmmClientTest {
         reply("""{"values":[{"id":3,"name":"Available","description":"Ready","inop":false}]}""")
         reply("{}")
         reply("Okay")
-        reply("""{"status":"Available","inop":false,"since":"10:00","notes":"Ready & waiting"}""")
+        reply("""{"status":"Available","inop":false,"since":"2026-02-01T10:00:00Z","notes":"Ready & waiting"}""")
         val value = client.assetStatusValues().single()
         assertEquals("/smm/assets/status/values/", server.takeRequest().target)
         assertNull(client.assetStatus(7))
@@ -220,7 +221,7 @@ class SmmClientTest {
         val update = server.takeRequest()
         assertEquals("/smm/assets/7/status/", update.target)
         assertEquals("value_id=3&notes=Ready+%26+waiting", update.body!!.utf8())
-        assertEquals(AssetStatus("Available", false, "10:00", "Ready & waiting"), client.assetStatus(7))
+        assertEquals(AssetStatus("Available", false, Instant.parse("2026-02-01T10:00:00Z"), "Ready & waiting"), client.assetStatus(7))
     }
 
     @Test fun readsCommandAndResponseWithoutReportingPosition() = runBlocking {
@@ -238,6 +239,16 @@ class SmmClientTest {
         assertNull(client.assetCommand(7))
         server.enqueue(MockResponse.Builder().code(204).build())
         assertNull(client.reportAssetPosition(7, position))
+    }
+
+    @Test fun readsTimestampsWithOffsets() {
+        val noon = Instant.parse("2026-02-01T12:00:00Z")
+        for (expires in listOf("2026-02-01T12:00:00+00:00", "2026-02-02T01:00:00+13:00", "2026-02-01T12:00:00Z")) {
+            reply("""{"scope_type":"asset","expires":"$expires"}""")
+            assertEquals(noon, runBlocking { client.tokenInfo() }.expires)
+        }
+        reply("""{"scope_type":"asset","expires":"tomorrow"}""")
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.tokenInfo() } }
     }
 
     @Test fun rejectsIncompleteStatusAndCommand() {
@@ -269,7 +280,7 @@ class SmmClientTest {
         reply("""{"asset_types":[{"id":1,"name":"Plane"}]}""")
         reply("""{"missions":[]}""")
         reply("""{"missions":[]}""")
-        reply("""{"assets":[{"id":7,"name":"A","status":{"status":"Searching","since":"11:00"}}]}""")
+        reply("""{"assets":[{"id":7,"name":"A","status":{"status":"Searching","since":"2026-02-01T11:00:00Z"}}]}""")
         reply("""{"values":[{"id":8,"name":"Searching"}]}""")
         assertEquals("Plane", client.assetTypes().single().name)
         assertTrue(client.missions().isEmpty())
@@ -357,7 +368,7 @@ class SmmClientTest {
         val current = client.assetCommand(options.assets.single().id)!!
         assertFalse(current.hasResponse)
         server.takeRequest()
-        reply("""{"command":{"id":11,"action":"GOTO","response":{"set":"12:00","type":"ACK","by":"Lee"}}}""")
+        reply("""{"command":{"id":11,"action":"GOTO","response":{"set":"2026-02-01T12:00:00Z","type":"ACK","by":"Lee"}}}""")
         val result = client.respondToAssetCommand(7, current.id!!, "ACK", "Received & understood")!!
         assertTrue(result.hasResponse)
         assertEquals("Lee", result.response?.by)
@@ -373,9 +384,9 @@ class SmmClientTest {
     }
 
     @Test fun readsAssignmentStatusAndDistinguishesPermissionFailure() {
-        reply("""{"status":{"status":"Searching","status_description":"On task","since":"11:00","notes":null}}""")
+        reply("""{"status":{"status":"Searching","status_description":"On task","since":"2026-02-01T11:00:00Z","notes":null}}""")
         val status = runBlocking { client.missionAssetStatus(5, 7) }
-        assertEquals(MissionAssetStatus("Searching", "On task", "11:00", null), status)
+        assertEquals(MissionAssetStatus("Searching", "On task", Instant.parse("2026-02-01T11:00:00Z"), null), status)
         assertEquals("/smm/mission/5/assets/7/status/", server.takeRequest().target)
         server.enqueue(MockResponse.Builder().code(404).body("""{"code":"not_found"}""").build())
         assertNull(runBlocking { client.missionAssetStatus(5, 7) })

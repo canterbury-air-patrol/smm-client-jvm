@@ -179,6 +179,7 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Login uses Django's CSRF and session cookies. A rejected login raises `LoginException`. HTTP failures raise `SmmHttpException` with a `status`, and the server's `code`, `reason` and field `errors` when supplied. An expired session raises its subclass `SessionExpiredException`. Sign in again to continue. Handle other I/O failures as `IOException`.
 - Token authentication is checked on the first request. Token permissions and mission assignments are controlled by SMM.
 - A null result from asset position reporting means no command was returned. An unassigned asset can receive `Continue` without the position being stored.
+- Response timestamps are `java.time.Instant` values. Map features expose theirs as `createdAt`.
 - Asset mission context includes current and queued search IDs.
 
 The initial endpoint definitions are based on the GPLv2 SMM Android client. See LICENSE.

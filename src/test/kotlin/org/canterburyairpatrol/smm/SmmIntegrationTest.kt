@@ -52,6 +52,7 @@ class SmmIntegrationTest {
         val latest = client.maps.layer(id, MapLayer.ASSET_POSITIONS).single()
         assertEquals(Waypoint(-43.6, 172.7), latest.waypoints.single())
         assertNull(latest.properties["heading"])
+        assertTrue(checkNotNull(latest.createdAt) >= checkNotNull(command.issued))
 
         val point = checkNotNull(client.maps.createFeature(id, MapDrawing.waypoint(origin, "Datum")))
         val plan = SearchPlan.sector(point.id, asset.typeId, 100)
