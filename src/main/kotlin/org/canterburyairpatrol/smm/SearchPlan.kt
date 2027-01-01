@@ -61,7 +61,8 @@ class SearchPlan private constructor(
     }
 }
 
-data class SearchPreview(
+@ConsistentCopyVisibility
+data class SearchPreview internal constructor(
     val geometryType: String,
     val waypoints: List<Waypoint>,
     val properties: Map<String, Any?>,

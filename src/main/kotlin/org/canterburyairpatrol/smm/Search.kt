@@ -4,11 +4,13 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 
-data class SearchOffer(val id: Long, val distance: Long?, val length: Long?, val sweepWidth: Long?)
+@ConsistentCopyVisibility
+data class SearchOffer internal constructor(val id: Long, val distance: Long?, val length: Long?, val sweepWidth: Long?)
 
 data class Waypoint(val latitude: Double, val longitude: Double)
 
-data class SearchData(
+@ConsistentCopyVisibility
+data class SearchData internal constructor(
     val id: Long,
     val geometryType: String,
     val waypoints: List<Waypoint>,
