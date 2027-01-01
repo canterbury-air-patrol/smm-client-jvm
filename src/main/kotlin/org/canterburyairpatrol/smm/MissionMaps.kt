@@ -79,7 +79,7 @@ class MissionMaps internal constructor(private val service: Service) {
 
     fun createFeatureAsync(missionId: Long, drawing: MapDrawing) = asyncCall { createFeature(missionId, drawing) }
     fun replaceFeatureAsync(id: Long, drawing: MapDrawing) = asyncCall { replaceFeature(id, drawing) }
-    fun deleteFeatureAsync(id: Long) = asyncCall { deleteFeature(id) }.thenAccept { }
+    fun deleteFeatureAsync(id: Long) = asyncAction { deleteFeature(id) }
 
     private suspend fun upload(
         missionId: Long, point: Waypoint, description: String, filename: String, body: RequestBody,
@@ -135,10 +135,10 @@ class MissionMaps internal constructor(private val service: Service) {
     }
 
     fun uploadImageAsync(missionId: Long, point: Waypoint, description: String, file: File) =
-        asyncCall { uploadImage(missionId, point, description, file) }.thenAccept { }
+        asyncAction { uploadImage(missionId, point, description, file) }
 
     fun uploadImageAsync(missionId: Long, point: Waypoint, description: String, filename: String, bytes: ByteArray) =
-        asyncCall { uploadImage(missionId, point, description, filename, bytes) }.thenAccept { }
+        asyncAction { uploadImage(missionId, point, description, filename, bytes) }
 
     @JvmOverloads
     fun downloadImageAsync(id: Long, destination: OutputStream, thumbnail: Boolean = false) =
@@ -147,5 +147,5 @@ class MissionMaps internal constructor(private val service: Service) {
     @JvmOverloads
     fun imageAsync(id: Long, thumbnail: Boolean = false) = asyncCall { image(id, thumbnail) }
 
-    fun setImagePriorityAsync(id: Long, priority: Boolean) = asyncCall { setImagePriority(id, priority) }.thenAccept { }
+    fun setImagePriorityAsync(id: Long, priority: Boolean) = asyncAction { setImagePriority(id, priority) }
 }

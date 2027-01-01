@@ -16,6 +16,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.IOException
 import java.net.CookieManager
 import java.time.Instant
+import java.util.concurrent.CompletableFuture
 
 internal fun Response<ResponseBody>.textOrNull(): String? {
     if (!isSuccessful) throw failure()
@@ -34,6 +35,12 @@ internal fun Response<Unit>.checkMissionForm(missionId: Long, page: String) {
 
 internal fun <T> asyncCall(block: suspend () -> T) =
     CoroutineScope(Dispatchers.Default).future { block() }
+
+/** A dependent stage such as thenAccept would not pass cancellation on to the request. */
+internal fun asyncAction(block: suspend () -> Unit): CompletableFuture<Void?> = asyncCall {
+    block()
+    null
+}
 
 class SmmClient private constructor(private val service: Service) {
     val maps = MissionMaps(service)
@@ -331,17 +338,17 @@ class SmmClient private constructor(private val service: Service) {
     @JvmOverloads
     fun createSearchAsync(plan: SearchPlan, idempotencyKey: String? = null) =
         asyncCall { createSearch(plan, idempotencyKey) }
-    fun unqueueSearchAsync(searchId: Long) = asyncCall { unqueueSearch(searchId) }.thenAccept { }
+    fun unqueueSearchAsync(searchId: Long) = asyncAction { unqueueSearch(searchId) }
     fun abandonSearchAsync(searchId: Long, reason: String) =
-        asyncCall { abandonSearch(searchId, reason) }.thenAccept { }
-    fun deleteSearchAsync(searchId: Long) = asyncCall { deleteSearch(searchId) }.thenAccept { }
+        asyncAction { abandonSearch(searchId, reason) }
+    fun deleteSearchAsync(searchId: Long) = asyncAction { deleteSearch(searchId) }
     fun searchAsync(searchId: Long) = asyncCall { search(searchId) }
     @JvmOverloads
     fun queueSearchAsync(searchId: Long, assetId: Long? = null) =
-        asyncCall { queueSearch(searchId, assetId) }.thenAccept { }
+        asyncAction { queueSearch(searchId, assetId) }
     fun beginSearchAsync(searchId: Long, assetId: Long) = asyncCall { beginSearch(searchId, assetId) }
     fun finishSearchAsync(searchId: Long, assetId: Long) =
-        asyncCall { finishSearch(searchId, assetId) }.thenAccept { }
+        asyncAction { finishSearch(searchId, assetId) }
 
     fun tokenInfoAsync() = asyncCall { tokenInfo() }
     fun assetsAsync() = asyncCall { assets() }
@@ -349,7 +356,7 @@ class SmmClient private constructor(private val service: Service) {
     fun assetStatusValuesAsync() = asyncCall { assetStatusValues() }
     fun assetStatusAsync(id: Long) = asyncCall { assetStatus(id) }
     fun setAssetStatusAsync(id: Long, valueId: Long, notes: String) =
-        asyncCall { setAssetStatus(id, valueId, notes) }.thenAccept { }
+        asyncAction { setAssetStatus(id, valueId, notes) }
     @JvmOverloads
     fun respondToAssetCommandAsync(assetId: Long, commandId: Long, type: String, message: String = "") =
         asyncCall { respondToAssetCommand(assetId, commandId, type, message) }
@@ -364,35 +371,35 @@ class SmmClient private constructor(private val service: Service) {
     fun missionAssetsAsync(missionId: Long, includeRemoved: Boolean = false) =
         asyncCall { missionAssets(missionId, includeRemoved) }
     fun addMissionAssetAsync(missionId: Long, assetId: Long) =
-        asyncCall { addMissionAsset(missionId, assetId) }.thenAccept { }
+        asyncAction { addMissionAsset(missionId, assetId) }
     fun removeMissionAssetAsync(missionId: Long, assetId: Long) =
-        asyncCall { removeMissionAsset(missionId, assetId) }.thenAccept { }
+        asyncAction { removeMissionAsset(missionId, assetId) }
     fun missionAssetStatusValuesAsync() = asyncCall { missionAssetStatusValues() }
     fun setMissionAssetStatusAsync(missionId: Long, assetId: Long, valueId: Long, notes: String) =
-        asyncCall { setMissionAssetStatus(missionId, assetId, valueId, notes) }.thenAccept { }
+        asyncAction { setMissionAssetStatus(missionId, assetId, valueId, notes) }
     @JvmOverloads
     fun setAssetCommandAsync(
         missionId: Long, assetId: Long, command: String, reason: String, point: Waypoint? = null,
-    ) = asyncCall { setAssetCommand(missionId, assetId, command, reason, point) }.thenAccept { }
+    ) = asyncAction { setAssetCommand(missionId, assetId, command, reason, point) }
 
     @JvmOverloads
     fun createMissionAsync(name: String, description: String = "") = asyncCall { createMission(name, description) }
     fun missionDetailsAsync(missionId: Long) = asyncCall { missionDetails(missionId) }
-    fun closeMissionAsync(missionId: Long) = asyncCall { closeMission(missionId) }.thenAccept { }
+    fun closeMissionAsync(missionId: Long) = asyncAction { closeMission(missionId) }
     fun addMissionMemberAsync(missionId: Long, userId: Long) =
-        asyncCall { addMissionMember(missionId, userId) }.thenAccept { }
+        asyncAction { addMissionMember(missionId, userId) }
     fun addMissionOrganizationAsync(missionId: Long, organizationId: Long) =
-        asyncCall { addMissionOrganization(missionId, organizationId) }.thenAccept { }
+        asyncAction { addMissionOrganization(missionId, organizationId) }
     fun setMissionMemberPermissionAsync(
         missionId: Long, userId: Long, permission: MissionPermission, enabled: Boolean,
-    ) = asyncCall { setMissionMemberPermission(missionId, userId, permission, enabled) }.thenAccept { }
+    ) = asyncAction { setMissionMemberPermission(missionId, userId, permission, enabled) }
     fun setMissionOrganizationPermissionAsync(
         missionId: Long, organizationId: Long, permission: MissionPermission, enabled: Boolean,
-    ) = asyncCall { setMissionOrganizationPermission(missionId, organizationId, permission, enabled) }.thenAccept { }
+    ) = asyncAction { setMissionOrganizationPermission(missionId, organizationId, permission, enabled) }
     fun activeMissionsAsync() = asyncCall { activeMissions() }
     fun reportAssetPositionAsync(id: Long, position: Position) = asyncCall { reportAssetPosition(id, position) }
     fun reportUserPositionAsync(missionId: Long, username: String, position: Position) =
-        asyncCall { reportUserPosition(missionId, username, position) }.thenAccept { }
+        asyncAction { reportUserPosition(missionId, username, position) }
 
     @JvmSynthetic
     suspend fun missionTimeline(missionId: Long, filter: TimelineFilter = TimelineFilter()) = request {
@@ -437,13 +444,13 @@ class SmmClient private constructor(private val service: Service) {
 
     @JvmOverloads
     fun addTimelineEntryAsync(missionId: Long, message: String, url: String? = null, timestamp: Instant? = null) =
-        asyncCall { addTimelineEntry(missionId, message, url, timestamp) }.thenAccept { }
+        asyncAction { addTimelineEntry(missionId, message, url, timestamp) }
 
     @JvmOverloads
     fun updateTimelineEntryAsync(
         missionId: Long, entryId: Long, message: String?, url: String? = null, timestamp: Instant? = null,
-    ) = asyncCall { updateTimelineEntry(missionId, entryId, message, url, timestamp) }.thenAccept { }
+    ) = asyncAction { updateTimelineEntry(missionId, entryId, message, url, timestamp) }
 
     fun deleteTimelineEntryAsync(missionId: Long, entryId: Long) =
-        asyncCall { deleteTimelineEntry(missionId, entryId) }.thenAccept { }
+        asyncAction { deleteTimelineEntry(missionId, entryId) }
 }
