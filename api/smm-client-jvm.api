@@ -1,0 +1,937 @@
+public final class org/canterburyairpatrol/smm/Asset {
+	public static final field Companion Lorg/canterburyairpatrol/smm/Asset$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOwner ()Ljava/lang/String;
+	public final fun getTypeId ()J
+	public final fun getTypeName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/Asset$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetCommand {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetCommand$Companion;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/time/Instant;
+	public final fun component5 ()Ljava/lang/Double;
+	public final fun component6 ()Ljava/lang/Double;
+	public final fun component7 ()Ljava/lang/Long;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Lorg/canterburyairpatrol/smm/CommandResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Ljava/lang/String;
+	public final fun getActionText ()Ljava/lang/String;
+	public final fun getHasResponse ()Z
+	public final fun getId ()Ljava/lang/Long;
+	public final fun getIssued ()Ljava/time/Instant;
+	public final fun getIssuedBy ()Ljava/lang/String;
+	public final fun getLatitude ()Ljava/lang/Double;
+	public final fun getLongitude ()Ljava/lang/Double;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getResponse ()Lorg/canterburyairpatrol/smm/CommandResponse;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetCommand$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetCommandOptions {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetCommandOptions$Companion;
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAssets ()Ljava/util/List;
+	public final fun getCommands ()Ljava/util/List;
+	public final fun getRequiresPosition ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetCommandOptions$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetDetails {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetDetails$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAssetId ()J
+	public final fun getAssetType ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOwner ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetDetails$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetMission {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetMission$Companion;
+	public final fun component1 ()Ljava/lang/Long;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Lorg/canterburyairpatrol/smm/AssetCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrentSearchId ()Ljava/lang/Long;
+	public final fun getLastCommand ()Lorg/canterburyairpatrol/smm/AssetCommand;
+	public final fun getMissionId ()Ljava/lang/Long;
+	public final fun getMissionName ()Ljava/lang/String;
+	public final fun getQueuedSearchId ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetMission$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetOperations {
+	public final synthetic fun command (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun commandAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun get (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun list (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun listAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun mission (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun missionAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun reportPosition (JLorg/canterburyairpatrol/smm/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reportPositionAsync (JLorg/canterburyairpatrol/smm/Position;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun respondToCommand (JJLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun respondToCommand$default (Lorg/canterburyairpatrol/smm/AssetOperations;JJLjava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun respondToCommandAsync (JJLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun respondToCommandAsync (JJLjava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun respondToCommandAsync$default (Lorg/canterburyairpatrol/smm/AssetOperations;JJLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun setStatus (JJLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setStatusAsync (JJLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun status (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun statusAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun statusValues (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun statusValuesAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun types (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun typesAsync ()Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class org/canterburyairpatrol/smm/AssetStatus {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetStatus$Companion;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun component4 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInop ()Z
+	public final fun getNotes ()Ljava/lang/String;
+	public final fun getSince ()Ljava/time/Instant;
+	public final fun getStatus ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetStatusValue {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetStatusValue$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getInop ()Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetStatusValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/AssetType {
+	public static final field Companion Lorg/canterburyairpatrol/smm/AssetType$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/AssetType$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/CommandChoice {
+	public static final field Companion Lorg/canterburyairpatrol/smm/CommandChoice$Companion;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/CommandChoice$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/CommandResponse {
+	public static final field Companion Lorg/canterburyairpatrol/smm/CommandResponse$Companion;
+	public final fun component1 ()Ljava/time/Instant;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBy ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getRespondedAt ()Ljava/time/Instant;
+	public final fun getType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/CommandResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/CommandTarget {
+	public static final field Companion Lorg/canterburyairpatrol/smm/CommandTarget$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/CommandTarget$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/InvalidResponseException : java/io/IOException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class org/canterburyairpatrol/smm/LoginException : java/io/IOException {
+	public fun <init> ()V
+}
+
+public final class org/canterburyairpatrol/smm/MapDrawing {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MapDrawing$Companion;
+	public static final fun line (Ljava/util/List;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+	public static final fun polygon (Ljava/util/List;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+	public static final fun waypoint (Lorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+}
+
+public final class org/canterburyairpatrol/smm/MapDrawing$Companion {
+	public final fun line (Ljava/util/List;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+	public final fun polygon (Ljava/util/List;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+	public final fun waypoint (Lorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapDrawing;
+}
+
+public final class org/canterburyairpatrol/smm/MapFeature {
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/Map;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCreatedAt ()Ljava/time/Instant;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getGeometryType ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getPriority ()Ljava/lang/Boolean;
+	public final fun getProperties ()Ljava/util/Map;
+	public final fun getRawGeometry ()Ljava/util/Map;
+	public final fun getWaypoints ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MapFeatures : java/util/List, kotlin/jvm/internal/markers/KMappedMarker {
+	public synthetic fun add (ILjava/lang/Object;)V
+	public fun add (ILorg/canterburyairpatrol/smm/MapFeature;)V
+	public synthetic fun add (Ljava/lang/Object;)Z
+	public fun add (Lorg/canterburyairpatrol/smm/MapFeature;)Z
+	public fun addAll (ILjava/util/Collection;)Z
+	public fun addAll (Ljava/util/Collection;)Z
+	public synthetic fun addFirst (Ljava/lang/Object;)V
+	public fun addFirst (Lorg/canterburyairpatrol/smm/MapFeature;)V
+	public synthetic fun addLast (Ljava/lang/Object;)V
+	public fun addLast (Lorg/canterburyairpatrol/smm/MapFeature;)V
+	public fun clear ()V
+	public final fun contains (Ljava/lang/Object;)Z
+	public fun contains (Lorg/canterburyairpatrol/smm/MapFeature;)Z
+	public fun containsAll (Ljava/util/Collection;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public synthetic fun get (I)Ljava/lang/Object;
+	public fun get (I)Lorg/canterburyairpatrol/smm/MapFeature;
+	public final fun getRejected ()Ljava/util/List;
+	public fun getSize ()I
+	public fun hashCode ()I
+	public final fun indexOf (Ljava/lang/Object;)I
+	public fun indexOf (Lorg/canterburyairpatrol/smm/MapFeature;)I
+	public fun isEmpty ()Z
+	public fun iterator ()Ljava/util/Iterator;
+	public final fun lastIndexOf (Ljava/lang/Object;)I
+	public fun lastIndexOf (Lorg/canterburyairpatrol/smm/MapFeature;)I
+	public fun listIterator ()Ljava/util/ListIterator;
+	public fun listIterator (I)Ljava/util/ListIterator;
+	public synthetic fun remove (I)Ljava/lang/Object;
+	public fun remove (I)Lorg/canterburyairpatrol/smm/MapFeature;
+	public fun remove (Ljava/lang/Object;)Z
+	public fun removeAll (Ljava/util/Collection;)Z
+	public synthetic fun removeFirst ()Ljava/lang/Object;
+	public fun removeFirst ()Lorg/canterburyairpatrol/smm/MapFeature;
+	public synthetic fun removeLast ()Ljava/lang/Object;
+	public fun removeLast ()Lorg/canterburyairpatrol/smm/MapFeature;
+	public fun replaceAll (Ljava/util/function/UnaryOperator;)V
+	public fun retainAll (Ljava/util/Collection;)Z
+	public synthetic fun set (ILjava/lang/Object;)Ljava/lang/Object;
+	public fun set (ILorg/canterburyairpatrol/smm/MapFeature;)Lorg/canterburyairpatrol/smm/MapFeature;
+	public final fun size ()I
+	public fun sort (Ljava/util/Comparator;)V
+	public fun subList (II)Ljava/util/List;
+	public fun toArray ()[Ljava/lang/Object;
+	public fun toArray ([Ljava/lang/Object;)[Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MapLayer : java/lang/Enum {
+	public static final field ASSET_POSITIONS Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field IMAGES Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field IMPORTANT_IMAGES Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field LINES Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field POLYGONS Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field SEARCHES_COMPLETED Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field SEARCHES_IN_PROGRESS Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field SEARCHES_NOT_STARTED Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field USER_POSITIONS Lorg/canterburyairpatrol/smm/MapLayer;
+	public static final field WAYPOINTS Lorg/canterburyairpatrol/smm/MapLayer;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MapLayer;
+	public static fun values ()[Lorg/canterburyairpatrol/smm/MapLayer;
+}
+
+public final class org/canterburyairpatrol/smm/Mission {
+	public static final field Companion Lorg/canterburyairpatrol/smm/Mission$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/time/Instant;
+	public final fun component6 ()Ljava/time/Instant;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdmin ()Z
+	public final fun getClosed ()Ljava/time/Instant;
+	public final fun getClosedBy ()Ljava/lang/String;
+	public final fun getCreator ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getStarted ()Ljava/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/Mission$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAsset {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionAsset$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lorg/canterburyairpatrol/smm/MissionAssetStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIconUrl ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getStatus ()Lorg/canterburyairpatrol/smm/MissionAssetStatus;
+	public final fun getTypeId ()Ljava/lang/Long;
+	public final fun getTypeName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAsset$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAssetStatus {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionAssetStatus$Companion;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun component4 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getNotes ()Ljava/lang/String;
+	public final fun getSince ()Ljava/time/Instant;
+	public final fun getStatus ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAssetStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAssetStatusValue {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionAssetStatusValue$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionAssetStatusValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionDetails {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionDetails$Companion;
+	public final fun component1 ()Lorg/canterburyairpatrol/smm/Mission;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdmin ()Z
+	public final fun getCanAddOrganizations ()Z
+	public final fun getCanAddUsers ()Z
+	public final fun getMe ()Ljava/lang/String;
+	public final fun getMembers ()Ljava/util/List;
+	public final fun getMission ()Lorg/canterburyairpatrol/smm/Mission;
+	public final fun getOrganizations ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionDetails$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionFilter : java/lang/Enum {
+	public static final field ACTIVE Lorg/canterburyairpatrol/smm/MissionFilter;
+	public static final field ALL Lorg/canterburyairpatrol/smm/MissionFilter;
+	public static final field CLOSED Lorg/canterburyairpatrol/smm/MissionFilter;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MissionFilter;
+	public static fun values ()[Lorg/canterburyairpatrol/smm/MissionFilter;
+}
+
+public final class org/canterburyairpatrol/smm/MissionMaps {
+	public final synthetic fun assetHistory (JJLjava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun assetHistory$default (Lorg/canterburyairpatrol/smm/MissionMaps;JJLjava/time/Instant;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun assetHistoryAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final fun assetHistoryAsync (JJLjava/time/Instant;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun assetHistoryAsync$default (Lorg/canterburyairpatrol/smm/MissionMaps;JJLjava/time/Instant;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun createFeature (JLorg/canterburyairpatrol/smm/MapDrawing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun createFeatureAsync (JLorg/canterburyairpatrol/smm/MapDrawing;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun deleteFeature (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun deleteFeatureAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun downloadImage (JLjava/io/OutputStream;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun downloadImage$default (Lorg/canterburyairpatrol/smm/MissionMaps;JLjava/io/OutputStream;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun downloadImageAsync (JLjava/io/OutputStream;)Ljava/util/concurrent/CompletableFuture;
+	public final fun downloadImageAsync (JLjava/io/OutputStream;Z)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun downloadImageAsync$default (Lorg/canterburyairpatrol/smm/MissionMaps;JLjava/io/OutputStream;ZILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun feature (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun featureAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun image (JZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun image$default (Lorg/canterburyairpatrol/smm/MissionMaps;JZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun imageAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final fun imageAsync (JZ)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun imageAsync$default (Lorg/canterburyairpatrol/smm/MissionMaps;JZILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun layer (JLorg/canterburyairpatrol/smm/MapLayer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun layerAsync (JLorg/canterburyairpatrol/smm/MapLayer;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun replaceFeature (JLorg/canterburyairpatrol/smm/MapDrawing;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun replaceFeatureAsync (JLorg/canterburyairpatrol/smm/MapDrawing;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun setImagePriority (JZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setImagePriorityAsync (JZ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun uploadImage (JLorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;Ljava/io/File;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final synthetic fun uploadImage (JLorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;Ljava/lang/String;[BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun uploadImageAsync (JLorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;Ljava/io/File;)Ljava/util/concurrent/CompletableFuture;
+	public final fun uploadImageAsync (JLorg/canterburyairpatrol/smm/Waypoint;Ljava/lang/String;Ljava/lang/String;[B)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun userHistory (JLjava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun userHistory$default (Lorg/canterburyairpatrol/smm/MissionMaps;JLjava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun userHistoryAsync (JLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun userHistoryAsync (JLjava/lang/String;Ljava/time/Instant;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun userHistoryAsync$default (Lorg/canterburyairpatrol/smm/MissionMaps;JLjava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class org/canterburyairpatrol/smm/MissionMember {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionMember$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lorg/canterburyairpatrol/smm/MissionPermissions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPermissions ()Lorg/canterburyairpatrol/smm/MissionPermissions;
+	public final fun getUser ()Ljava/lang/String;
+	public final fun getUserId ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionMember$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionOperations {
+	public final synthetic fun active (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun activeAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun addAsset (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun addAssetAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun addMember (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun addMemberAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun addOrganization (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun addOrganizationAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun assetStatus (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun assetStatusAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun assetStatusValues (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun assetStatusValuesAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun assets (JZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun assets$default (Lorg/canterburyairpatrol/smm/MissionOperations;JZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun assetsAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final fun assetsAsync (JZ)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun assetsAsync$default (Lorg/canterburyairpatrol/smm/MissionOperations;JZILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun close (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun closeAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun commandAsset (JJLjava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/Waypoint;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun commandAsset$default (Lorg/canterburyairpatrol/smm/MissionOperations;JJLjava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/Waypoint;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun commandAssetAsync (JJLjava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun commandAssetAsync (JJLjava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/Waypoint;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun commandAssetAsync$default (Lorg/canterburyairpatrol/smm/MissionOperations;JJLjava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/Waypoint;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun commandOptions (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun commandOptionsAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun create (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lorg/canterburyairpatrol/smm/MissionOperations;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAsync (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun createAsync (Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun createAsync$default (Lorg/canterburyairpatrol/smm/MissionOperations;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun details (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun detailsAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun list (Lorg/canterburyairpatrol/smm/MissionFilter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun list$default (Lorg/canterburyairpatrol/smm/MissionOperations;Lorg/canterburyairpatrol/smm/MissionFilter;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun listAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final fun listAsync (Lorg/canterburyairpatrol/smm/MissionFilter;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun listAsync$default (Lorg/canterburyairpatrol/smm/MissionOperations;Lorg/canterburyairpatrol/smm/MissionFilter;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun removeAsset (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun removeAssetAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun reportUserPosition (JLjava/lang/String;Lorg/canterburyairpatrol/smm/Position;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun reportUserPositionAsync (JLjava/lang/String;Lorg/canterburyairpatrol/smm/Position;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun setAssetStatus (JJJLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setAssetStatusAsync (JJJLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun setMemberPermission (JJLorg/canterburyairpatrol/smm/MissionPermission;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setMemberPermissionAsync (JJLorg/canterburyairpatrol/smm/MissionPermission;Z)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun setOrganizationPermission (JJLorg/canterburyairpatrol/smm/MissionPermission;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOrganizationPermissionAsync (JJLorg/canterburyairpatrol/smm/MissionPermission;Z)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class org/canterburyairpatrol/smm/MissionOrganization {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionOrganization$Companion;
+	public final fun component1 ()Lorg/canterburyairpatrol/smm/OrganizationSummary;
+	public final fun component2 ()Lorg/canterburyairpatrol/smm/MissionPermissions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOrganization ()Lorg/canterburyairpatrol/smm/OrganizationSummary;
+	public final fun getPermissions ()Lorg/canterburyairpatrol/smm/MissionPermissions;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionOrganization$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionPermission : java/lang/Enum {
+	public static final field ADD_ORGANIZATION Lorg/canterburyairpatrol/smm/MissionPermission;
+	public static final field ADD_USER Lorg/canterburyairpatrol/smm/MissionPermission;
+	public static final field ADMIN Lorg/canterburyairpatrol/smm/MissionPermission;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/canterburyairpatrol/smm/MissionPermission;
+	public static fun values ()[Lorg/canterburyairpatrol/smm/MissionPermission;
+}
+
+public final class org/canterburyairpatrol/smm/MissionPermissions {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionPermissions$Companion;
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddOrganization ()Z
+	public final fun getAddUser ()Z
+	public final fun getAdmin ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionPermissions$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/MissionTimeline {
+	public static final field Companion Lorg/canterburyairpatrol/smm/MissionTimeline$Companion;
+	public final fun component1 ()Lorg/canterburyairpatrol/smm/Mission;
+	public final fun component2 ()Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getMission ()Lorg/canterburyairpatrol/smm/Mission;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/MissionTimeline$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/OrganizationSummary {
+	public static final field Companion Lorg/canterburyairpatrol/smm/OrganizationSummary$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()J
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/OrganizationSummary$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/Position {
+	public fun <init> (DD)V
+	public fun <init> (DDLjava/lang/Double;)V
+	public fun <init> (DDLjava/lang/Double;Ljava/lang/Integer;)V
+	public fun <init> (DDLjava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;)V
+	public synthetic fun <init> (DDLjava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()Ljava/lang/Double;
+	public final fun component4 ()Ljava/lang/Integer;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun copy (DDLjava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/canterburyairpatrol/smm/Position;
+	public static synthetic fun copy$default (Lorg/canterburyairpatrol/smm/Position;DDLjava/lang/Double;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lorg/canterburyairpatrol/smm/Position;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAltitude ()Ljava/lang/Double;
+	public final fun getFix ()Ljava/lang/Integer;
+	public final fun getHeading ()Ljava/lang/Integer;
+	public final fun getLatitude ()D
+	public final fun getLongitude ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/RejectedFeature {
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/SearchData {
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/Map;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGeometryType ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getProperties ()Ljava/util/Map;
+	public final fun getRawGeometry ()Ljava/util/Map;
+	public final fun getWaypoints ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/SearchOffer {
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/Long;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDistance ()Ljava/lang/Long;
+	public final fun getId ()J
+	public final fun getLength ()Ljava/lang/Long;
+	public final fun getSweepWidth ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/SearchOperations {
+	public final synthetic fun abandon (JLjava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun abandonAsync (JLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun begin (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun beginAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun create (Lorg/canterburyairpatrol/smm/SearchPlan;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun create$default (Lorg/canterburyairpatrol/smm/SearchOperations;Lorg/canterburyairpatrol/smm/SearchPlan;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun createAsync (Lorg/canterburyairpatrol/smm/SearchPlan;)Ljava/util/concurrent/CompletableFuture;
+	public final fun createAsync (Lorg/canterburyairpatrol/smm/SearchPlan;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun createAsync$default (Lorg/canterburyairpatrol/smm/SearchOperations;Lorg/canterburyairpatrol/smm/SearchPlan;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun delete (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun deleteAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun finish (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun finishAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun get (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun next (JDDLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun nextAsync (JDD)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun preview (Lorg/canterburyairpatrol/smm/SearchPlan;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun previewAsync (Lorg/canterburyairpatrol/smm/SearchPlan;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun queue (JLjava/lang/Long;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun queue$default (Lorg/canterburyairpatrol/smm/SearchOperations;JLjava/lang/Long;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun queueAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final fun queueAsync (JLjava/lang/Long;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun queueAsync$default (Lorg/canterburyairpatrol/smm/SearchOperations;JLjava/lang/Long;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun unqueue (JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun unqueueAsync (J)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class org/canterburyairpatrol/smm/SearchPlan {
+	public static final field Companion Lorg/canterburyairpatrol/smm/SearchPlan$Companion;
+	public static final fun creepingLinePolygon (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun creepingLineTrack (JJII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun expandingBox (JJII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun expandingBox (JJIII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun sector (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun shoreline (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static final fun trackline (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+}
+
+public final class org/canterburyairpatrol/smm/SearchPlan$Companion {
+	public final fun creepingLinePolygon (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun creepingLineTrack (JJII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun expandingBox (JJII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun expandingBox (JJIII)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public static synthetic fun expandingBox$default (Lorg/canterburyairpatrol/smm/SearchPlan$Companion;JJIIIILjava/lang/Object;)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun sector (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun shoreline (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+	public final fun trackline (JJI)Lorg/canterburyairpatrol/smm/SearchPlan;
+}
+
+public final class org/canterburyairpatrol/smm/SearchPreview {
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/util/Map;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGeometryType ()Ljava/lang/String;
+	public final fun getProperties ()Ljava/util/Map;
+	public final fun getRawGeometry ()Ljava/util/Map;
+	public final fun getWaypoints ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/SessionExpiredException : org/canterburyairpatrol/smm/SmmHttpException {
+	public fun <init> ()V
+}
+
+public final class org/canterburyairpatrol/smm/SmmClient : java/lang/AutoCloseable {
+	public static final field Companion Lorg/canterburyairpatrol/smm/SmmClient$Companion;
+	public fun close ()V
+	public final fun getAssets ()Lorg/canterburyairpatrol/smm/AssetOperations;
+	public final fun getMaps ()Lorg/canterburyairpatrol/smm/MissionMaps;
+	public final fun getMissions ()Lorg/canterburyairpatrol/smm/MissionOperations;
+	public final fun getSearches ()Lorg/canterburyairpatrol/smm/SearchOperations;
+	public final fun getTimeline ()Lorg/canterburyairpatrol/smm/TimelineOperations;
+	public static final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun tokenInfo (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun tokenInfoAsync ()Ljava/util/concurrent/CompletableFuture;
+	public static final fun withToken (Ljava/lang/String;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public static final fun withToken (Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
+}
+
+public final class org/canterburyairpatrol/smm/SmmClient$Companion {
+	public final synthetic fun login (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun login$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun loginAsync$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun withToken (Ljava/lang/String;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public final fun withToken (Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public static synthetic fun withToken$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Lorg/canterburyairpatrol/smm/SmmClient;
+}
+
+public class org/canterburyairpatrol/smm/SmmHttpException : java/io/IOException {
+	public fun <init> (I)V
+	public fun <init> (ILjava/lang/String;)V
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;)V
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getErrors ()Ljava/util/Map;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getStatus ()I
+}
+
+public final class org/canterburyairpatrol/smm/TimelineEntry {
+	public static final field Companion Lorg/canterburyairpatrol/smm/TimelineEntry$Companion;
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Z
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCanEdit ()Z
+	public final fun getCreator ()Ljava/lang/String;
+	public final fun getEventType ()Ljava/lang/String;
+	public final fun getEventTypeCode ()Ljava/lang/String;
+	public final fun getId ()J
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getTimestamp ()Ljava/time/Instant;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/TimelineEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/TimelineFilter {
+	public fun <init> ()V
+	public fun <init> (Ljava/time/Instant;)V
+	public fun <init> (Ljava/time/Instant;Ljava/time/Instant;)V
+	public fun <init> (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;)V
+	public fun <init> (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/TimelineOrder;)V
+	public synthetic fun <init> (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/TimelineOrder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/time/Instant;
+	public final fun component2 ()Ljava/time/Instant;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Lorg/canterburyairpatrol/smm/TimelineOrder;
+	public final fun copy (Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/TimelineOrder;)Lorg/canterburyairpatrol/smm/TimelineFilter;
+	public static synthetic fun copy$default (Lorg/canterburyairpatrol/smm/TimelineFilter;Ljava/time/Instant;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/canterburyairpatrol/smm/TimelineOrder;ILjava/lang/Object;)Lorg/canterburyairpatrol/smm/TimelineFilter;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Ljava/lang/String;
+	public final fun getEnd ()Ljava/time/Instant;
+	public final fun getOrder ()Lorg/canterburyairpatrol/smm/TimelineOrder;
+	public final fun getQuery ()Ljava/lang/String;
+	public final fun getStart ()Ljava/time/Instant;
+	public final fun getUser ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/TimelineOperations {
+	public final synthetic fun add (JLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun add$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun addAsync (JLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun addAsync (JLjava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun addAsync (JLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun addAsync$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun delete (JJLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun deleteAsync (JJ)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun get (JLorg/canterburyairpatrol/smm/TimelineFilter;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun get$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JLorg/canterburyairpatrol/smm/TimelineFilter;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public final fun getAsync (JLorg/canterburyairpatrol/smm/TimelineFilter;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun getAsync$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JLorg/canterburyairpatrol/smm/TimelineFilter;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun update (JJLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun update$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JJLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun updateAsync (JJLjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun updateAsync (JJLjava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public final fun updateAsync (JJLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun updateAsync$default (Lorg/canterburyairpatrol/smm/TimelineOperations;JJLjava/lang/String;Ljava/lang/String;Ljava/time/Instant;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class org/canterburyairpatrol/smm/TimelineOrder : java/lang/Enum {
+	public static final field ASC Lorg/canterburyairpatrol/smm/TimelineOrder;
+	public static final field DESC Lorg/canterburyairpatrol/smm/TimelineOrder;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/canterburyairpatrol/smm/TimelineOrder;
+	public static fun values ()[Lorg/canterburyairpatrol/smm/TimelineOrder;
+}
+
+public final class org/canterburyairpatrol/smm/TokenInfo {
+	public static final field Companion Lorg/canterburyairpatrol/smm/TokenInfo$Companion;
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun component4 ()Ljava/lang/Long;
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/time/Instant;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAssetId ()Ljava/lang/Long;
+	public final fun getCanAdmin ()Z
+	public final fun getCanRead ()Z
+	public final fun getCanWrite ()Z
+	public final fun getExpires ()Ljava/time/Instant;
+	public final fun getMissionId ()Ljava/lang/Long;
+	public final fun getOrganizationId ()Ljava/lang/Long;
+	public final fun getScopeType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class org/canterburyairpatrol/smm/TokenInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/Waypoint {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lorg/canterburyairpatrol/smm/Waypoint;
+	public static synthetic fun copy$default (Lorg/canterburyairpatrol/smm/Waypoint;DDILjava/lang/Object;)Lorg/canterburyairpatrol/smm/Waypoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLatitude ()D
+	public final fun getLongitude ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
