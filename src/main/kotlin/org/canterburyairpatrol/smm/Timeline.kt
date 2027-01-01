@@ -1,7 +1,10 @@
+@file:UseSerializers(InstantSerializer::class)
+
 package org.canterburyairpatrol.smm
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import java.time.Instant
 
 enum class TimelineOrder { ASC, DESC }
@@ -35,7 +38,7 @@ data class MissionTimeline(val mission: Mission, @SerialName("timeline") val ent
 data class TimelineEntry(
     val id: Long,
     val creator: String,
-    val timestamp: String,
+    val timestamp: Instant,
     @SerialName("event_type_code") val eventTypeCode: String,
     @SerialName("event_type") val eventType: String,
     val message: String,

@@ -92,7 +92,7 @@ public class JavaClientTest {
         try (MockWebServer server = new MockWebServer()) {
             server.start();
             server.enqueue(new MockResponse.Builder().body("""
-                {"command":{"id":7,"action":"RTL","response":{"type":"ACK","set":"12:00"}}}
+                {"command":{"id":7,"action":"RTL","response":{"type":"ACK","set":"2026-02-01T12:00:00Z"}}}
                 """).build());
             server.enqueue(new MockResponse.Builder().body("Done").build());
             server.enqueue(new MockResponse.Builder().body("""

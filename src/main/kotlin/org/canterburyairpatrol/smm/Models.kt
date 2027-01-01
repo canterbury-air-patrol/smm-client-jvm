@@ -1,7 +1,11 @@
+@file:UseSerializers(InstantSerializer::class)
+
 package org.canterburyairpatrol.smm
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
+import java.time.Instant
 
 @Serializable
 data class Asset(
@@ -26,8 +30,8 @@ data class Mission @JvmOverloads constructor(
     val name: String,
     val description: String?,
     val creator: String,
-    val started: String? = null,
-    val closed: String? = null,
+    val started: Instant? = null,
+    val closed: Instant? = null,
     @SerialName("closed_by") val closedBy: String? = null,
     val admin: Boolean = false,
 )
@@ -79,7 +83,7 @@ data class AssetMission(
 data class AssetStatusValue(val id: Long, val name: String, val description: String?, val inop: Boolean)
 
 @Serializable
-data class AssetStatus(val status: String, val inop: Boolean, val since: String, val notes: String?)
+data class AssetStatus(val status: String, val inop: Boolean, val since: Instant, val notes: String?)
 
 @Serializable
 data class CommandTarget(val id: Long, val name: String)
@@ -95,7 +99,7 @@ data class AssetCommandOptions(
 
 @Serializable
 data class CommandResponse(
-    @SerialName("set") val respondedAt: String?,
+    @SerialName("set") val respondedAt: Instant?,
     val by: String?,
     val type: String?,
     val message: String?,
@@ -106,7 +110,7 @@ data class AssetCommand @JvmOverloads constructor(
     val action: String,
     @SerialName("action_txt") val actionText: String?,
     val reason: String?,
-    val issued: String?,
+    val issued: Instant?,
     val latitude: Double?,
     val longitude: Double?,
     val id: Long? = null,
@@ -147,7 +151,7 @@ data class TokenInfo(
     @SerialName("can_read") val canRead: Boolean = false,
     @SerialName("can_write") val canWrite: Boolean = false,
     @SerialName("can_admin") val canAdmin: Boolean = false,
-    val expires: String?,
+    val expires: Instant?,
 )
 
 enum class MissionFilter { ALL, ACTIVE, CLOSED }
@@ -169,7 +173,7 @@ data class MissionAsset(
 data class MissionAssetStatus(
     val status: String,
     @SerialName("status_description") val description: String?,
-    val since: String,
+    val since: Instant,
     val notes: String?,
 )
 

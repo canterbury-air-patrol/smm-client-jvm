@@ -7,6 +7,7 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
 
 class PlanningTest {
     private val server = MockWebServer()
@@ -26,7 +27,7 @@ class PlanningTest {
         server.takeRequest()
         server.takeRequest()
         redirect("/mission/42/details/")
-        reply("""{"mission":{"id":42,"name":"Coast","creator":"Lee","started":"10:00"},
+        reply("""{"mission":{"id":42,"name":"Coast","creator":"Lee","started":"2026-02-01T10:00:00Z"},
             "me":"Lee","admin":true,"can_add_users":true,"can_add_organizations":true,
             "mission_users":[{"user_id":7,"user":"Lee","permissions":{"admin":true}}],
             "mission_organizations":[{"organization":{"id":8,"name":"CAP"},"permissions":{"add_user":true}}]}""")
@@ -34,7 +35,7 @@ class PlanningTest {
         val id = session.createMission("Coast", "Air & sea")!!
         assertEquals(42L, id)
         val details = session.missionDetails(id)
-        assertEquals("10:00", details.mission.started)
+        assertEquals(Instant.parse("2026-02-01T10:00:00Z"), details.mission.started)
         assertTrue(details.members.single().permissions.admin)
         assertEquals("CAP", details.organizations.single().organization.name)
         session.closeMission(id)
