@@ -53,9 +53,12 @@ class SmmClient private constructor(private val service: Service, private val ow
     val maps = MissionMaps(service)
 
     companion object {
+        /** Loopback names, and the Android emulator's alias for its host computer. */
+        private val LOCAL_HOSTS = setOf("localhost", "127.0.0.1", "::1", "10.0.2.2")
+
         private fun service(url: String, cookies: CookieManager?, token: String?, base: OkHttpClient): Service {
             val root = url.toHttpUrl()
-            require(root.isHttps || root.host == "127.0.0.1") { "Use HTTPS or loopback for tests" }
+            require(root.isHttps || root.host in LOCAL_HOSTS) { "Use HTTPS, except for a server on this computer" }
             require(root.username.isEmpty() && root.password.isEmpty() && root.query == null && root.fragment == null)
             val http = base.newBuilder()
                 .followRedirects(false)

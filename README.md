@@ -175,7 +175,7 @@ client.tokenInfoAsync().thenAccept(grant -> {
 
 ## Behaviour
 
-- Use the final HTTPS base URL, including any deployment path. HTTP is supported only on 127.0.0.1 for tests. Redirects are never followed.
+- Use the final HTTPS base URL, including any deployment path. Plain HTTP is accepted only for local development, on `localhost`, `127.0.0.1`, `[::1]` and the Android emulator's host alias `10.0.2.2`. Redirects are never followed.
 - Login uses Django's CSRF and session cookies. A rejected login raises `LoginException`. HTTP failures raise `SmmHttpException` with a `status`, and the server's `code`, `reason` and field `errors` when supplied. An expired session raises its subclass `SessionExpiredException`. Sign in again to continue. Handle other I/O failures as `IOException`.
 - Token authentication is checked on the first request. Token permissions and mission assignments are controlled by SMM.
 - A null result from asset position reporting means no command was returned. An unassigned asset can receive `Continue` without the position being stored.

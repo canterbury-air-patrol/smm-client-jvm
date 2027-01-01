@@ -129,7 +129,12 @@ class SmmClientTest {
     }
 
     @Test fun rejectsInsecureRemoteUrl() {
-        assertThrows(IllegalArgumentException::class.java) { SmmClient.withToken("http://example.org", "secret") }
+        for (host in listOf("example.org", "localhost.example.org", "10.0.2.3", "192.168.1.5")) {
+            assertThrows(IllegalArgumentException::class.java) { SmmClient.withToken("http://$host", "secret") }
+        }
+        for (host in listOf("localhost:8000", "127.0.0.1", "[::1]:8000", "10.0.2.2:8000")) {
+            SmmClient.withToken("http://$host", "secret").close()
+        }
     }
 
     private fun feature(type: String, coordinates: String) = """
