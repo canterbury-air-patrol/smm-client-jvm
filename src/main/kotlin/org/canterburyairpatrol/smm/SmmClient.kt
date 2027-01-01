@@ -9,24 +9,11 @@ import okhttp3.OkHttpClient
 import okhttp3.java.net.cookiejar.JavaNetCookieJar
 import okhttp3.ResponseBody
 import retrofit2.Response
-import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.io.IOException
 import java.net.CookieManager
 import java.time.Instant
-
-class SmmHttpException(val status: Int) : IOException("SMM returned HTTP $status")
-class LoginException : IOException("SMM login did not establish a session")
-class InvalidResponseException(message: String, cause: Throwable? = null) : IOException(message, cause)
-
-internal suspend fun <T> request(block: suspend () -> T): T = try {
-    block()
-} catch (e: HttpException) {
-    throw SmmHttpException(e.code())
-} catch (e: JsonParseException) {
-    throw InvalidResponseException("Invalid SMM JSON", e)
-}
 
 private fun JsonObject.string(name: String) =
     (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.asString
@@ -53,21 +40,18 @@ private val gson = GsonBuilder().registerTypeAdapter(
 ).create()
 
 internal fun Response<ResponseBody>.textOrNull(): String? {
-    if (!isSuccessful) {
-        errorBody()?.close()
-        throw SmmHttpException(code())
-    }
+    if (!isSuccessful) throw failure()
     return body()?.use { it.string().trim() }
 }
 
 // Django confirms some successful form submissions by redirecting to a mission page.
 internal fun Response<Unit>.checkMissionForm(missionId: Long, page: String) {
-    errorBody()?.close()
     if (isSuccessful) return
     val location = headers()["Location"]
     val path = "/mission/$missionId/$page/"
     val prefix = raw().request.url.encodedPath.substringBeforeLast("/mission/$missionId/")
-    if (code() != 302 || (location != path && location != prefix + path)) throw SmmHttpException(code())
+    if (code() != 302 || (location != path && location != prefix + path)) throw failure()
+    errorBody()?.close()
 }
 
 internal fun <T> asyncCall(block: suspend () -> T) =
@@ -121,8 +105,8 @@ class SmmClient private constructor(private val service: Service) {
             service.loginPage()
             val initialSession = cookies.cookieStore.cookies.firstOrNull { it.name == "sessionid" }?.value
             val response = service.login(username, password)
+            if (response.code() >= 400) throw response.failure()
             response.errorBody()?.close()
-            if (response.code() >= 400) throw SmmHttpException(response.code())
             val session = cookies.cookieStore.cookies.firstOrNull { it.name == "sessionid" }?.value
             if (response.code() != 302 || session.isNullOrBlank() || session == initialSession) {
                 throw LoginException()

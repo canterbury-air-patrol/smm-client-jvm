@@ -245,6 +245,33 @@ class SmmClientTest {
         server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/accounts/login/").build())
         val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.addMissionAsset(5, 7) } }
         assertEquals(302, error.status)
+        assertTrue(error is SessionExpiredException)
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/smm/accounts/login/?next=/x/").build())
+        assertThrows(SessionExpiredException::class.java) { runBlocking { client.assets() } }
+    }
+
+    @Test fun explainsServerErrors() {
+        fun failure(body: String, type: String): SmmHttpException {
+            server.enqueue(MockResponse.Builder().code(403).addHeader("Content-Type", type).body(body).build())
+            return assertThrows(SmmHttpException::class.java) { runBlocking { client.beginSearch(31, 7) } }
+        }
+        val text = failure("Search already completed", "text/html; charset=utf-8")
+        assertEquals("Search already completed", text.reason)
+        assertEquals("SMM returned HTTP 403: Search already completed", text.message)
+        val coded = failure("""{"code":"forbidden","message":"Access denied.","error":"Access denied."}""", "application/json")
+        assertEquals("forbidden", coded.code)
+        assertEquals("Access denied.", coded.reason)
+        val form = failure(
+            """{"errors":{"reason":["This field is required."]},"code":"bad_request","message":"Check the request fields."}""",
+            "application/json",
+        )
+        assertEquals(mapOf("reason" to listOf("This field is required.")), form.errors)
+        assertEquals("SMM returned HTTP 403: This field is required.", form.message)
+        for (body in listOf("<!doctype html><h1>Forbidden</h1>", "")) {
+            val page = failure(body, "text/html")
+            assertNull(page.reason)
+            assertEquals("SMM returned HTTP 403", page.message)
+        }
     }
 
     @Test fun removalUsesSessionCsrf() = runBlocking {
