@@ -189,8 +189,6 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Response timestamps are `java.time.Instant` values. Map features expose theirs as `createdAt`.
 - Asset mission context includes current and queued search IDs.
 
-The initial endpoint definitions are based on the GPLv2 SMM Android client. See LICENSE.
-
 ## Mission maps
 
 Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list. If some features cannot be read, the rest are still returned and the failures are listed in `rejected`. Warn the operator when it is not empty.
@@ -260,3 +258,13 @@ so Maven Central can verify the signatures. Keep the private key and token out o
 If publication times out, check the Central Portal deployment before retrying.
 Published versions are immutable. If only the GitHub Release failed, rerun
 just that job.
+
+## License
+
+Copyright (C) 2026 Scott Parlane
+
+This library is free software. You can redistribute it and modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 2.1 of the License or (at your option) any later version. See [LICENSE](LICENSE).
+
+SPDX-License-Identifier: LGPL-2.1-or-later
+
+Applications under other licenses can use the library on the terms the LGPL sets out. The initial endpoint definitions came from the SMM Android client and are relicensed here by their author.
