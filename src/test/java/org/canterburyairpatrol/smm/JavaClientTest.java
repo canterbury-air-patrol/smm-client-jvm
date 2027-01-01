@@ -17,7 +17,7 @@ public class JavaClientTest {
         try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
             server.setSoTimeout(5000);
             SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getLocalPort(), "device");
-            CompletableFuture<Void> deletion = client.deleteSearchAsync(31);
+            CompletableFuture<Void> deletion = client.getSearches().deleteAsync(31);
             try (Socket connection = server.accept()) {
                 connection.setSoTimeout(5000);
                 InputStream request = connection.getInputStream();
@@ -51,10 +51,10 @@ public class JavaClientTest {
                 """).build());
             server.enqueue(new MockResponse.Builder().body("Completed").build());
             SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
-            SearchOffer offer = client.nextSearchAsync(7, -43, 172).get(5, TimeUnit.SECONDS);
-            SearchData search = client.beginSearchAsync(offer.getId(), 7).get(5, TimeUnit.SECONDS);
+            SearchOffer offer = client.getSearches().nextAsync(7, -43, 172).get(5, TimeUnit.SECONDS);
+            SearchData search = client.getSearches().beginAsync(offer.getId(), 7).get(5, TimeUnit.SECONDS);
             assertEquals(-43, search.getWaypoints().get(0).getLatitude(), 0);
-            client.finishSearchAsync(search.getId(), 7).get(5, TimeUnit.SECONDS);
+            client.getSearches().finishAsync(search.getId(), 7).get(5, TimeUnit.SECONDS);
         }
     }
 
@@ -82,8 +82,8 @@ public class JavaClientTest {
             server.enqueue(new MockResponse.Builder().body("Success").build());
             SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
             SearchPlan plan = SearchPlan.expandingBox(3, 7, 20, 4);
-            SearchData saved = client.createSearchAsync(plan).get(5, TimeUnit.SECONDS);
-            client.queueSearchAsync(saved.getId()).get(5, TimeUnit.SECONDS);
+            SearchData saved = client.getSearches().createAsync(plan).get(5, TimeUnit.SECONDS);
+            client.getSearches().queueAsync(saved.getId()).get(5, TimeUnit.SECONDS);
             assertEquals(31L, saved.getId());
         }
     }
@@ -99,10 +99,10 @@ public class JavaClientTest {
                 {"mission":{"id":5,"name":"Coast","creator":"Sam"},"timeline":[]}
                 """).build());
             SmmClient client = SmmClient.withToken("http://127.0.0.1:" + server.getPort(), "device");
-            AssetCommand command = client.respondToAssetCommandAsync(3, 7, "ACK").get(5, TimeUnit.SECONDS);
+            AssetCommand command = client.getAssets().respondToCommandAsync(3, 7, "ACK").get(5, TimeUnit.SECONDS);
             assertTrue(command.getHasResponse());
-            client.addTimelineEntryAsync(5, "Returning").get(5, TimeUnit.SECONDS);
-            MissionTimeline timeline = client.missionTimelineAsync(5).get(5, TimeUnit.SECONDS);
+            client.getTimeline().addAsync(5, "Returning").get(5, TimeUnit.SECONDS);
+            MissionTimeline timeline = client.getTimeline().getAsync(5).get(5, TimeUnit.SECONDS);
             assertTrue(timeline.getEntries().isEmpty());
         }
     }

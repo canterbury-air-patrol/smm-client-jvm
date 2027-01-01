@@ -36,17 +36,19 @@ import org.canterburyairpatrol.smm.SmmClient
 
 suspend fun track(url: String, username: String, password: String, assetId: Long) {
     val client = SmmClient.login(url, username, password)
-    val assets = client.assets()
-    val missions = client.activeMissions()
-    val details = client.asset(assetId)
-    val assignment = client.assetMission(assetId)
+    val assets = client.assets.list()
+    val missions = client.missions.active()
+    val details = client.assets.get(assetId)
+    val assignment = client.assets.mission(assetId)
     val position = Position(-43.5, 172.6, altitude = 35.0, heading = 270, fix = 3)
-    val command = client.reportAssetPosition(assetId, position)
+    val command = client.assets.reportPosition(assetId, position)
     println(command?.actionText)
 }
 ```
 
-Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees. Altitude, heading and fix are optional. Omit any the device cannot measure.
+Use `missions.reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees. Altitude, heading and fix are optional. Omit any the device cannot measure.
+
+Operations are grouped as `client.assets`, `client.missions`, `client.searches`, `client.timeline` and `client.maps`. Java callers use `client.getAssets()` and so on.
 
 ### Lifecycle and HTTP settings
 
@@ -61,15 +63,15 @@ val client = SmmClient.withToken(url, token, http)
 
 ## Asset status and commands
 
-Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
+Use `assets.statusValues()` to find a global status ID, then call `assets.setStatus(assetId, valueId, notes)`. Read the current status with `assets.status(assetId)` or poll the current command with `assets.command(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.
 
-Use `assetCommandOptions(missionId)` for eligible assets, command codes and labels, and the codes in `requiresPosition`. Read an assignment’s status with `missionAssetStatus(missionId, assetId)`. It returns null on HTTP 404, which can mean the status is unset or the assignment is unavailable.
+Use `missions.commandOptions(missionId)` for eligible assets, command codes and labels, and the codes in `requiresPosition`. Read an assignment’s status with `missions.assetStatus(missionId, assetId)`. It returns null on HTTP 404, which can mean the status is unset or the assignment is unavailable.
 
 ```kotlin
-val command = client.assetCommand(assetId)
+val command = client.assets.command(assetId)
 if (command != null && !command.hasResponse) {
     command.id?.let { id ->
-        val current = client.respondToAssetCommand(assetId, id, "ACK", "Received")
+        val current = client.assets.respondToCommand(assetId, id, "ACK", "Received")
         println(current?.response?.takeIf { current.id == id })
     }
 }
@@ -80,36 +82,36 @@ Use a response type agreed with your team (up to ten characters). SMM stores the
 ## Mission timeline
 
 ```kotlin
-client.addTimelineEntry(missionId, "Crew reached the river crossing")
+client.timeline.add(missionId, "Crew reached the river crossing")
 val filter = TimelineFilter(action = "usr", order = TimelineOrder.ASC)
-val timeline = client.missionTimeline(missionId, filter)
+val timeline = client.timeline.get(missionId, filter)
 for (entry in timeline.entries) {
     println("${entry.timestamp} ${entry.creator} ${entry.message}")
 }
 ```
 
 - Omit the filter for newest first. `TimelineFilter` supports inclusive `start` and `end` instants, username (`user`), action code or label, message or URL text (`query`), and order. Use `acs` for commands sent, `acr` for replies and `mas` for assignment status changes.
-- Supply an optional URL and `Instant` to `addTimelineEntry`. SMM uses server time by default and confirms creation without returning an ID. Reload the timeline to obtain entry IDs.
-- Check `entry.canEdit` before offering edits or deletion. On an open mission, the author or a mission administrator can change manual entries. Use `updateTimelineEntry(missionId, entry.id, message = "Corrected note")` or `deleteTimelineEntry(missionId, entry.id)`. Omitted fields stay unchanged. Pass `url = ""` to clear a link.
-- Java callers can use `missionTimelineAsync(missionId)`, `addTimelineEntryAsync`, `updateTimelineEntryAsync` and `deleteTimelineEntryAsync`.
+- Supply an optional URL and `Instant` to `timeline.add`. SMM uses server time by default and confirms creation without returning an ID. Reload the timeline to obtain entry IDs.
+- Check `entry.canEdit` before offering edits or deletion. On an open mission, the author or a mission administrator can change manual entries. Use `timeline.update(missionId, entry.id, message = "Corrected note")` or `timeline.delete(missionId, entry.id)`. Omitted fields stay unchanged. Pass `url = ""` to clear a link.
+- Java callers can use `timeline.getAsync(missionId)`, `timeline.addAsync`, `timeline.updateAsync` and `timeline.deleteAsync`.
 
 ## Mission lifecycle
 
 Use `SmmClient.withToken(url, rawToken)` for token authentication and `tokenInfo()` to inspect the grant. Server versions that restrict mission creation and listing to sessions return HTTP 403 for those token requests. Use `SmmClient.login` on those versions. The client never silently switches authentication methods. Search previews require read access to the drawing’s mission, and saving also requires write access and mission membership.
 
-Use `createMission(name, description)` to obtain a mission ID. The description is optional. An empty creation response such as HTTP 204 returns null. Check `missions()` before retrying an uncertain submission. `missionDetails(id)` returns the mission, caller permissions and memberships.
+Use `missions.create(name, description)` to obtain a mission ID. The description is optional. An empty creation response such as HTTP 204 returns null. Check `missions.list()` before retrying an uncertain submission. `missions.details(id)` returns the mission, caller permissions and memberships.
 
-Add existing users and organizations with `addMissionMember(id, userId)` and `addMissionOrganization(id, organizationId)`. Use `setMissionMemberPermission` or `setMissionOrganizationPermission` with the mission ID, user or organization ID, a `MissionPermission` and a boolean. Only individual members can receive `ADMIN`. These methods affect the selected mission only.
+Add existing users and organizations with `missions.addMember(id, userId)` and `missions.addOrganization(id, organizationId)`. Use `missions.setMemberPermission` or `missions.setOrganizationPermission` with the mission ID, user or organization ID, a `MissionPermission` and a boolean. Only individual members can receive `ADMIN`. These methods affect the selected mission only.
 
-Administrators can call `closeMission(id)` to close the mission and release its assigned assets.
+Administrators can call `missions.close(id)` to close the mission and release its assigned assets.
 
 ## Mission assignments
 
-- `missions()` lists all missions. Use `MissionFilter.ACTIVE` or `MissionFilter.CLOSED` to filter them.
-- `missionAssets(missionId)` lists current assignments. Pass `includeRemoved = true` to include past assignments. Use `assetTypes()` to list asset types.
-- `addMissionAsset(missionId, assetId)` assigns an asset. `removeMissionAsset(missionId, assetId)` ends the assignment.
-- Assignment statuses have their own catalog. Use `missionAssetStatusValues()` and `setMissionAssetStatus(missionId, assetId, valueId, notes)`.
-- `setAssetCommand(missionId, assetId, command, reason, point)` issues a command by code. Supply a `Waypoint(latitude, longitude)` for commands that require a destination and omit it otherwise.
+- `missions.list()` lists all missions. Use `MissionFilter.ACTIVE` or `MissionFilter.CLOSED` to filter them.
+- `missions.assets(missionId)` lists current assignments. Pass `includeRemoved = true` to include past assignments. Use `assets.types()` to list asset types.
+- `missions.addAsset(missionId, assetId)` assigns an asset. `missions.removeAsset(missionId, assetId)` ends the assignment.
+- Assignment statuses have their own catalog. Use `missions.assetStatusValues()` and `missions.setAssetStatus(missionId, assetId, valueId, notes)`.
+- `missions.commandAsset(missionId, assetId, command, reason, point)` issues a command by code. Supply a `Waypoint(latitude, longitude)` for commands that require a destination and omit it otherwise.
 
 ## Planning searches
 
@@ -126,37 +128,37 @@ The source drawing determines the mission. Use its current ID and an existing as
 
 ```kotlin
 val plan = SearchPlan.expandingBox(waypointId, assetTypeId, sweepWidth = 100, iterations = 4)
-val preview = client.previewSearch(plan) // No search is saved.
+val preview = client.searches.preview(plan) // No search is saved.
 println(preview.waypoints)
 
 // After reviewing the preview, save the plan and queue it for its asset type.
-val saved = client.createSearch(plan, idempotencyKey = requestKey)
-if (saved != null) client.queueSearch(saved.id)
+val saved = client.searches.create(plan, idempotencyKey = requestKey)
+if (saved != null) client.searches.queue(saved.id)
 ```
 
 The first bearing defaults to zero degrees. The optional idempotency key identifies one creation request. Generate a fresh key for each intended search and reuse it for retries of the same plan on servers supporting this header. HTTP 204 returns null. Check the mission search layers before resubmitting an uncertain request.
 
-- `unqueueSearch(id)` removes a queued search from the queue.
-- `abandonSearch(id, reason)` issues a command to release the asset conducting a search. Supply a nonblank reason.
-- `deleteSearch(id)` removes a search when its state permits deletion.
+- `searches.unqueue(id)` removes a queued search from the queue.
+- `searches.abandon(id, reason)` issues a command to release the asset conducting a search. Supply a nonblank reason.
+- `searches.delete(id)` removes a search when its state permits deletion.
 
 ## Asset searches
 
 Use a session or an asset token with read and write access. The server gives priority to current and queued searches before looking for nearby work.
 
 ```kotlin
-val offer = client.nextSearch(assetId, position.latitude, position.longitude)
+val offer = client.searches.next(assetId, position.latitude, position.longitude)
 if (offer != null) {
-    val search = client.beginSearch(offer.id, assetId)
+    val search = client.searches.begin(offer.id, assetId)
     search?.waypoints?.forEach { println(it) }
-    // Call client.finishSearch(offer.id, assetId) once the work is complete.
+    // Call client.searches.finish(offer.id, assetId) once the work is complete.
 }
 ```
 
 - Offer distance, length and sweep width are in metres when supplied. Discovery returns null for no suitable search (including HTTP 404).
-- Use `search(id)` to reload a search. Asset tokens may need to begin it first. Empty feature collections and unavailable assignments return null.
+- Use `searches.get(id)` to reload a search. Asset tokens may need to begin it first. Empty feature collections and unavailable assignments return null.
 - Waypoints are in GeoJSON traversal order with named latitude and longitude fields. Use `rawGeometry` for altitude, separate lines and polygon rings. The first feature's metadata is in `properties`.
-- With queue permissions, use `queueSearch(id, assetId)` for one asset or `queueSearch(id)` for its type.
+- With queue permissions, use `searches.queue(id, assetId)` for one asset or `searches.queue(id)` for its type.
 
 ## Java
 

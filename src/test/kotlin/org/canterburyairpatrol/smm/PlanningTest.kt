@@ -32,13 +32,13 @@ class PlanningTest {
             "mission_users":[{"user_id":7,"user":"Lee","permissions":{"admin":true}}],
             "mission_organizations":[{"organization":{"id":8,"name":"CAP"},"permissions":{"add_user":true}}]}""")
         redirect("/smm/mission/42/details/")
-        val id = session.createMission("Coast", "Air & sea")!!
+        val id = session.missions.create("Coast", "Air & sea")!!
         assertEquals(42L, id)
-        val details = session.missionDetails(id)
+        val details = session.missions.details(id)
         assertEquals(Instant.parse("2026-02-01T10:00:00Z"), details.mission.started)
         assertTrue(details.members.single().permissions.admin)
         assertEquals("CAP", details.organizations.single().organization.name)
-        session.closeMission(id)
+        session.missions.close(id)
         val create = server.takeRequest()
         assertEquals("/smm/mission/new/", create.target)
         assertEquals("mission_name=Coast&mission_description=Air+%26+sea", create.body!!.utf8())
@@ -55,20 +55,20 @@ class PlanningTest {
             """{"mission":{"id":42,"name":"Coast","description":"","started":"2026-12-30T09:41:06.507Z",
                 "creator":"Lee","closed":null,"closed_by":null,"admin":true}}""",
         ).build())
-        assertEquals(42L, runBlocking { client.createMission("Coast") })
+        assertEquals(42L, runBlocking { client.missions.create("Coast") })
         server.enqueue(MockResponse.Builder().code(201).body("""{"mission":{"name":"Coast"}}""").build())
-        assertThrows(InvalidResponseException::class.java) { runBlocking { client.createMission("Coast") } }
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.missions.create("Coast") } }
     }
 
     @Test fun acceptsJsonAndRejectsUnconfirmedCreation() {
         reply("""{"id":"42"}""")
-        assertEquals(42L, runBlocking { client.createMission("Coast") })
+        assertEquals(42L, runBlocking { client.missions.create("Coast") })
         redirect("https://other.example/mission/42/details/")
-        assertThrows(SmmHttpException::class.java) { runBlocking { client.createMission("Coast") } }
+        assertThrows(SmmHttpException::class.java) { runBlocking { client.missions.create("Coast") } }
         reply("<html>Form rejected</html>")
-        assertThrows(InvalidResponseException::class.java) { runBlocking { client.createMission("Coast") } }
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.missions.create("Coast") } }
         server.enqueue(MockResponse.Builder().code(204).build())
-        assertNull(runBlocking { client.createMission("Coast") })
+        assertNull(runBlocking { client.missions.create("Coast") })
     }
 
     @Test fun managesOnlyMissionMemberships() = runBlocking {
@@ -76,10 +76,10 @@ class PlanningTest {
         redirect("/mission/42/details/")
         reply("")
         redirect("/mission/42/details/")
-        client.addMissionMember(42, 7)
-        client.addMissionOrganization(42, 8)
-        client.setMissionMemberPermission(42, 7, MissionPermission.ADMIN, false)
-        client.setMissionOrganizationPermission(42, 8, MissionPermission.ADD_USER, true)
+        client.missions.addMember(42, 7)
+        client.missions.addOrganization(42, 8)
+        client.missions.setMemberPermission(42, 7, MissionPermission.ADMIN, false)
+        client.missions.setOrganizationPermission(42, 8, MissionPermission.ADD_USER, true)
         assertEquals("user=7", server.takeRequest().body!!.utf8())
         assertEquals("organization=8", server.takeRequest().body!!.utf8())
         val member = server.takeRequest()
@@ -93,7 +93,7 @@ class PlanningTest {
 
     @Test fun tokenMissionRequestsExposeServerDenials() {
         server.enqueue(MockResponse.Builder().code(403).build())
-        val denied = assertThrows(SmmHttpException::class.java) { runBlocking { client.createMission("Coast") } }
+        val denied = assertThrows(SmmHttpException::class.java) { runBlocking { client.missions.create("Coast") } }
         assertEquals(403, denied.status)
         assertEquals("Bearer device", server.takeRequest().headers["Authorization"])
         assertEquals(1, server.requestCount)
@@ -112,8 +112,8 @@ class PlanningTest {
         for ((plan, path, source) in cases) {
             reply("""{"features":[{"id":null,"properties":{"pk":null},"geometry":$geometry}]}""")
             reply("""{"features":[{"id":31,"properties":{"pk":"31"},"geometry":$geometry}]}""")
-            val preview = client.previewSearch(plan)
-            val saved = client.createSearch(plan, "key-${path.replace('/', '-')}")!!
+            val preview = client.searches.preview(plan)
+            val saved = client.searches.create(plan, "key-${path.replace('/', '-')}")!!
             assertEquals(31L, saved.id)
             assertEquals(listOf(Waypoint(-43.0, 172.0), Waypoint(-44.0, 173.0)), preview.waypoints)
             assertEquals(preview.waypoints, saved.waypoints)
@@ -136,9 +136,9 @@ class PlanningTest {
 
     @Test fun managesSavedSearch() = runBlocking {
         repeat(3) { reply("Success") }
-        client.unqueueSearch(31)
-        client.abandonSearch(31, "Weather & fuel")
-        client.deleteSearch(31)
+        client.searches.unqueue(31)
+        client.searches.abandon(31, "Weather & fuel")
+        client.searches.delete(31)
         val unqueue = server.takeRequest()
         assertEquals("DELETE", unqueue.method)
         assertEquals("/smm/search/31/queue/", unqueue.target)
@@ -155,13 +155,13 @@ class PlanningTest {
         assertThrows(IllegalArgumentException::class.java) { SearchPlan.expandingBox(1, 2, 3, 0) }
         assertThrows(IllegalArgumentException::class.java) { SearchPlan.expandingBox(1, 2, 3, 1, 361) }
         assertThrows(IllegalArgumentException::class.java) { SearchPlan.creepingLineTrack(1, 2, 3, 0) }
-        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.abandonSearch(1, " ") } }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { client.searches.abandon(1, " ") } }
         val plan = SearchPlan.sector(1, 2, 3)
         server.enqueue(MockResponse.Builder().code(409).build())
-        val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.createSearch(plan, "retry") } }
+        val error = assertThrows(SmmHttpException::class.java) { runBlocking { client.searches.create(plan, "retry") } }
         assertEquals(409, error.status)
         reply("""{"features":[{"id":null,"properties":{},"geometry":{"type":"Point","coordinates":[1,2]}}]}""")
-        assertThrows(InvalidResponseException::class.java) { runBlocking { client.createSearch(plan) } }
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.searches.create(plan) } }
         assertEquals(2, server.requestCount)
     }
 }
