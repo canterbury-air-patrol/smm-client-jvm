@@ -11,9 +11,13 @@ kind = AssetType.objects.create(name="JVM Aircraft")
 asset = Asset.objects.create(name="JVM Tracker", asset_type=kind, owner=user)
 AssetStatusValue.objects.create(name="JVM Ready")
 MissionAssetStatusValue.objects.create(name="JVM Searching")
-raw, prefix, key = APIToken.generate()
-APIToken.objects.create(
-    key=key, prefix=prefix, owner=user, name="JVM device", scope_type="asset",
-    asset=asset, can_read=True, can_write=True,
-)
-print(raw)
+
+
+def create_token(name, **scope):
+    """Return the raw value, which SMM never stores."""
+    raw, prefix, key = APIToken.generate()
+    APIToken.objects.create(key=key, prefix=prefix, owner=user, name=name, can_read=True, can_write=True, **scope)
+    return raw
+
+
+print(create_token("JVM device", scope_type="asset", asset=asset), create_token("JVM missions", scope_type="all_missions"))

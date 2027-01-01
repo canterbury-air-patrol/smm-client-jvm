@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 30
   smm:
-    image: ${SMM_IMAGE:-canterburyairpatrol/search-management-map@sha256:9969b5d598d362bea04903a3160bed5a4d513b9d38c5647440496cd1e5da3dac}
+    image: ${SMM_IMAGE:-canterburyairpatrol/search-management-map@sha256:9c12a35c89d9a4307d9fde1ca8aede1be6c4bcc68220bf7b2869f2100a94d643}
     depends_on:
       db:
         condition: service_healthy

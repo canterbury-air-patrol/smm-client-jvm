@@ -67,6 +67,12 @@ class SmmIntegrationTest {
         assertNull(client.assetMission(asset.id).missionId)
     }
 
+    @Test fun createsAndListsMissionsWithToken() = runBlocking {
+        val client = SmmClient.withToken(url, System.getenv("SMM_TEST_MISSION_TOKEN"))
+        val id = checkNotNull(client.createMission("Token flight", "Created by a token"))
+        assertEquals("Token flight", client.activeMissions().single { it.id == id }.name)
+    }
+
     @Test fun editsDrawingsAndNotes() = runBlocking {
         val client = login()
         val id = checkNotNull(client.createMission("Field notes"))

@@ -49,6 +49,16 @@ class PlanningTest {
         assertEquals(5, server.requestCount)
     }
 
+    @Test fun readsMissionCreatedWithToken() {
+        server.enqueue(MockResponse.Builder().code(201).addHeader("Content-Type", "application/json").body(
+            """{"mission":{"id":42,"name":"Coast","description":"","started":"2026-12-30T09:41:06.507Z",
+                "creator":"Lee","closed":null,"closed_by":null,"admin":true}}""",
+        ).build())
+        assertEquals(42L, runBlocking { client.createMission("Coast") })
+        server.enqueue(MockResponse.Builder().code(201).body("""{"mission":{"name":"Coast"}}""").build())
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.createMission("Coast") } }
+    }
+
     @Test fun acceptsJsonAndRejectsUnconfirmedCreation() {
         reply("""{"id":"42"}""")
         assertEquals(42L, runBlocking { client.createMission("Coast") })
