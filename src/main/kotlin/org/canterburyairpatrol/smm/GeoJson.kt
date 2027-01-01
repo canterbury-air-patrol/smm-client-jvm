@@ -92,22 +92,54 @@ private fun parseGeometry(feature: JsonObject, properties: JsonObject): SearchPr
 
 internal fun parsePreview(body: String): SearchPreview {
     // Unsaved Django search features have no usable ID.
-    val collection = parseJson(body) as? JsonObject ?: invalid("collection")
-    val features = collection["features"] as? JsonArray ?: invalid("features")
-    val feature = features.singleOrNull() as? JsonObject ?: invalid("preview")
+    val feature = collection(body).singleOrNull() as? JsonObject ?: invalid("preview")
     val properties = feature["properties"] as? JsonObject ?: invalid("properties")
     return parseGeometry(feature, properties)
 }
 
-internal fun parseFeatures(body: String, expectedType: String? = null): List<MapFeature> {
+/** A feature that could not be read, by its position in the server's response. */
+data class RejectedFeature(val index: Int, val reason: String)
+
+/**
+ * The readable features of a layer or track.
+ *
+ * One malformed feature does not hide the others. Check [rejected] and tell the operator when it is
+ * not empty, because the map is then incomplete.
+ */
+class MapFeatures internal constructor(
+    private val features: List<MapFeature>,
+    val rejected: List<RejectedFeature>,
+) : List<MapFeature> by features {
+    override fun equals(other: Any?) = features == other
+    override fun hashCode() = features.hashCode()
+    override fun toString() = if (rejected.isEmpty()) "$features" else "$features, rejected=$rejected"
+}
+
+private fun collection(body: String): JsonArray {
     val collection = parseJson(body) as? JsonObject ?: invalid("collection")
-    val features = collection["features"] as? JsonArray ?: invalid("features")
-    return features.map {
-        val feature = parseFeature(it)
-        if (expectedType != null && feature.geometryType != expectedType) invalid("layer geometry")
-        feature
+    return collection["features"] as? JsonArray ?: invalid("features")
+}
+
+private fun parseFeature(element: JsonElement, expectedType: String?): MapFeature {
+    val feature = parseFeature(element)
+    if (expectedType != null && feature.geometryType != expectedType) invalid("layer geometry")
+    return feature
+}
+
+/** Fails only when no feature in a non-empty collection can be read. */
+internal fun parseFeatures(body: String, expectedType: String? = null): MapFeatures {
+    val rejected = mutableListOf<RejectedFeature>()
+    val features = collection(body).mapIndexedNotNull { index, element ->
+        try {
+            parseFeature(element, expectedType)
+        } catch (e: InvalidResponseException) {
+            rejected += RejectedFeature(index, e.message.orEmpty())
+            null
+        }
     }
+    if (features.isEmpty() && rejected.isNotEmpty()) throw InvalidResponseException(rejected.first().reason)
+    return MapFeatures(features, rejected)
 }
 
 internal fun singleFeature(body: String, expectedType: String? = null): MapFeature =
-    parseFeatures(body, expectedType).singleOrNull() ?: invalid("single feature response")
+    parseFeature(collection(body).singleOrNull() ?: invalid("single feature response"), expectedType)

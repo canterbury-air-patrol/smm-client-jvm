@@ -186,7 +186,7 @@ The initial endpoint definitions are based on the GPLv2 SMM Android client. See 
 
 ## Mission maps
 
-Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list.
+Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list. If some features cannot be read, the rest are still returned and the failures are listed in `rejected`. Warn the operator when it is not empty.
 
 Each `MapFeature` exposes its ID, label, geometry type, ordered waypoints, properties and raw geometry. Use `client.maps.feature(id)` for a single user-drawn feature. Search and position IDs belong to separate resources.
 

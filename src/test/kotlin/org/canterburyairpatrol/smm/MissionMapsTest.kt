@@ -69,8 +69,21 @@ class MissionMapsTest {
         assertThrows(InvalidResponseException::class.java) { runBlocking { maps.feature(17) } }
         reply(point)
         assertThrows(InvalidResponseException::class.java) { runBlocking { maps.layer(4, MapLayer.LINES) } }
-        reply(point, "{}")
+        reply("{}", "{}")
         assertThrows(InvalidResponseException::class.java) { runBlocking { maps.layer(4, MapLayer.WAYPOINTS) } }
+        reply(point, other)
+        assertThrows(InvalidResponseException::class.java) { runBlocking { maps.feature(17) } }
+    }
+
+    @Test fun reportsUnreadableFeaturesWithoutLosingTheRest() = runBlocking {
+        val line = """{"id":19,"properties":{},"geometry":{"type":"LineString","coordinates":[[1,2],[3,4]]}}"""
+        reply(point, """{"id":20,"properties":{},"geometry":null}""", line, other)
+        val layer = maps.layer(4, MapLayer.WAYPOINTS)
+        assertEquals(listOf(17L, 18L), layer.map { it.id })
+        assertEquals(
+            listOf(RejectedFeature(1, "Invalid GeoJSON geometry"), RejectedFeature(2, "Invalid GeoJSON layer geometry")),
+            layer.rejected,
+        )
     }
 
     @Test fun createsReplacesAndDeletesUsingNewId() = runBlocking {
