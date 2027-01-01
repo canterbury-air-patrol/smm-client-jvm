@@ -253,7 +253,7 @@ so Maven Central can verify the signatures. Keep the private key and token out o
 ### Each release
 
 1. Review the commit to release and choose an unused version. For a breaking change before 1.0, increment the minor version.
-2. Push a tag in the form `vMAJOR.MINOR.PATCH` pointing at that commit.
+2. Push a tag in the form `vMAJOR.MINOR.PATCH` pointing at that commit. The workflow rejects commits that are not on `main`.
 3. Monitor the **Release** workflow. It runs the unit and live integration suites, signs and publishes the library, sources, Dokka documentation and metadata, then creates a GitHub Release with generated notes.
 4. Verify the version in [Maven Central](https://central.sonatype.com/artifact/org.canterburyairpatrol/smm-client-jvm).
 
