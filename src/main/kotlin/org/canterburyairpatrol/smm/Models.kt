@@ -8,7 +8,8 @@ import kotlinx.serialization.UseSerializers
 import java.time.Instant
 
 @Serializable
-data class Asset(
+@ConsistentCopyVisibility
+data class Asset internal constructor(
     val id: Long,
     val name: String,
     @SerialName("type_id") val typeId: Long,
@@ -17,7 +18,8 @@ data class Asset(
 )
 
 @Serializable
-data class AssetDetails(
+@ConsistentCopyVisibility
+data class AssetDetails internal constructor(
     @SerialName("asset_id") val assetId: Long,
     val name: String,
     @SerialName("asset_type") val assetType: String,
@@ -25,7 +27,8 @@ data class AssetDetails(
 )
 
 @Serializable
-data class Mission @JvmOverloads constructor(
+@ConsistentCopyVisibility
+data class Mission internal constructor(
     val id: Long,
     val name: String,
     val description: String?,
@@ -37,7 +40,8 @@ data class Mission @JvmOverloads constructor(
 )
 
 @Serializable
-data class MissionDetails(
+@ConsistentCopyVisibility
+data class MissionDetails internal constructor(
     val mission: Mission,
     val me: String,
     val admin: Boolean,
@@ -48,20 +52,24 @@ data class MissionDetails(
 )
 
 @Serializable
-data class MissionMember(
+@ConsistentCopyVisibility
+data class MissionMember internal constructor(
     @SerialName("user_id") val userId: Long,
     val user: String,
     val permissions: MissionPermissions,
 )
 
 @Serializable
-data class MissionOrganization(val organization: OrganizationSummary, val permissions: MissionPermissions)
+@ConsistentCopyVisibility
+data class MissionOrganization internal constructor(val organization: OrganizationSummary, val permissions: MissionPermissions)
 @Serializable
-data class OrganizationSummary(val id: Long, val name: String)
+@ConsistentCopyVisibility
+data class OrganizationSummary internal constructor(val id: Long, val name: String)
 
 // A permission that is not mentioned has not been granted.
 @Serializable
-data class MissionPermissions(
+@ConsistentCopyVisibility
+data class MissionPermissions internal constructor(
     val admin: Boolean = false,
     @SerialName("add_user") val addUser: Boolean = false,
     @SerialName("add_organization") val addOrganization: Boolean = false,
@@ -70,7 +78,8 @@ data class MissionPermissions(
 enum class MissionPermission { ADMIN, ADD_USER, ADD_ORGANIZATION }
 
 @Serializable
-data class AssetMission(
+@ConsistentCopyVisibility
+data class AssetMission internal constructor(
     @SerialName("mission_id") val missionId: Long?,
     @SerialName("mission_name") val missionName: String?,
     @SerialName("current_search_id") val currentSearchId: Long?,
@@ -80,25 +89,31 @@ data class AssetMission(
 )
 
 @Serializable
-data class AssetStatusValue(val id: Long, val name: String, val description: String?, val inop: Boolean)
+@ConsistentCopyVisibility
+data class AssetStatusValue internal constructor(val id: Long, val name: String, val description: String?, val inop: Boolean)
 
 @Serializable
-data class AssetStatus(val status: String, val inop: Boolean, val since: Instant, val notes: String?)
+@ConsistentCopyVisibility
+data class AssetStatus internal constructor(val status: String, val inop: Boolean, val since: Instant, val notes: String?)
 
 @Serializable
-data class CommandTarget(val id: Long, val name: String)
+@ConsistentCopyVisibility
+data class CommandTarget internal constructor(val id: Long, val name: String)
 @Serializable
-data class CommandChoice(val value: String, val label: String)
+@ConsistentCopyVisibility
+data class CommandChoice internal constructor(val value: String, val label: String)
 
 @Serializable
-data class AssetCommandOptions(
+@ConsistentCopyVisibility
+data class AssetCommandOptions internal constructor(
     val assets: List<CommandTarget>,
     val commands: List<CommandChoice>,
     @SerialName("requires_position") val requiresPosition: List<String>,
 )
 
 @Serializable
-data class CommandResponse(
+@ConsistentCopyVisibility
+data class CommandResponse internal constructor(
     @SerialName("set") val respondedAt: Instant?,
     val by: String?,
     val type: String?,
@@ -106,7 +121,8 @@ data class CommandResponse(
 )
 
 @Serializable
-data class AssetCommand @JvmOverloads constructor(
+@ConsistentCopyVisibility
+data class AssetCommand internal constructor(
     val action: String,
     @SerialName("action_txt") val actionText: String?,
     val reason: String?,
@@ -143,7 +159,8 @@ data class Position @JvmOverloads constructor(
 }
 
 @Serializable
-data class TokenInfo(
+@ConsistentCopyVisibility
+data class TokenInfo internal constructor(
     @SerialName("scope_type") val scopeType: String,
     @SerialName("organization_id") val organizationId: Long?,
     @SerialName("asset_id") val assetId: Long?,
@@ -157,10 +174,12 @@ data class TokenInfo(
 enum class MissionFilter { ALL, ACTIVE, CLOSED }
 
 @Serializable
-data class AssetType(val id: Long, val name: String)
+@ConsistentCopyVisibility
+data class AssetType internal constructor(val id: Long, val name: String)
 
 @Serializable
-data class MissionAsset(
+@ConsistentCopyVisibility
+data class MissionAsset internal constructor(
     val id: Long,
     val name: String,
     @SerialName("type_id") val typeId: Long?,
@@ -170,7 +189,8 @@ data class MissionAsset(
 )
 
 @Serializable
-data class MissionAssetStatus(
+@ConsistentCopyVisibility
+data class MissionAssetStatus internal constructor(
     val status: String,
     @SerialName("status_description") val description: String?,
     val since: Instant,
@@ -178,4 +198,5 @@ data class MissionAssetStatus(
 )
 
 @Serializable
-data class MissionAssetStatusValue(val id: Long, val name: String, val description: String?)
+@ConsistentCopyVisibility
+data class MissionAssetStatusValue internal constructor(val id: Long, val name: String, val description: String?)

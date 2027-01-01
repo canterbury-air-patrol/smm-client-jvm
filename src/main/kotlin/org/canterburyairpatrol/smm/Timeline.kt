@@ -32,10 +32,12 @@ data class TimelineFilter @JvmOverloads constructor(
 }
 
 @Serializable
-data class MissionTimeline(val mission: Mission, @SerialName("timeline") val entries: List<TimelineEntry>)
+@ConsistentCopyVisibility
+data class MissionTimeline internal constructor(val mission: Mission, @SerialName("timeline") val entries: List<TimelineEntry>)
 
 @Serializable
-data class TimelineEntry(
+@ConsistentCopyVisibility
+data class TimelineEntry internal constructor(
     val id: Long,
     val creator: String,
     val timestamp: Instant,

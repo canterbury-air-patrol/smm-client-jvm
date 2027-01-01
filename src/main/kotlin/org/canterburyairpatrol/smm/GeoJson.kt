@@ -8,7 +8,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import java.time.Instant
 
-data class MapFeature(
+@ConsistentCopyVisibility
+data class MapFeature internal constructor(
     val id: Long,
     val geometryType: String,
     val waypoints: List<Waypoint>,
@@ -98,7 +99,8 @@ internal fun parsePreview(body: String): SearchPreview {
 }
 
 /** A feature that could not be read, by its position in the server's response. */
-data class RejectedFeature(val index: Int, val reason: String)
+@ConsistentCopyVisibility
+data class RejectedFeature internal constructor(val index: Int, val reason: String)
 
 /**
  * The readable features of a layer or track.
