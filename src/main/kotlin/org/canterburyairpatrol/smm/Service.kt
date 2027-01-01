@@ -1,19 +1,26 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.JsonObject
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
-internal data class Assets(val assets: List<Asset>?)
-internal data class Missions(val missions: List<Mission>?)
+@Serializable
+internal data class Assets(val assets: List<Asset>)
+@Serializable
+internal data class Missions(val missions: List<Mission>)
 
-internal data class AssetTypes(@SerializedName("asset_types") val types: List<AssetType>?)
-internal data class MissionAssets(val assets: List<MissionAsset>?)
-internal data class MissionStatusValues(val values: List<MissionAssetStatusValue>?)
-internal data class StatusValues(val values: List<AssetStatusValue>?)
+@Serializable
+internal data class AssetTypes(@SerialName("asset_types") val types: List<AssetType>)
+@Serializable
+internal data class MissionAssets(val assets: List<MissionAsset>)
+@Serializable
+internal data class MissionStatusValues(val values: List<MissionAssetStatusValue>)
+@Serializable
+internal data class StatusValues(val values: List<AssetStatusValue>)
 
 internal interface Service {
     @GET("accounts/login/")
@@ -55,7 +62,7 @@ internal interface Service {
     ): JsonObject
 
     @GET("mission/{id}/assets/command/set/")
-    suspend fun assetCommandOptions(@Path("id") missionId: Long): JsonObject
+    suspend fun assetCommandOptions(@Path("id") missionId: Long): AssetCommandOptions
 
     @GET("mission/{id}/assets/{asset}/status/")
     suspend fun missionAssetStatus(
@@ -75,7 +82,7 @@ internal interface Service {
     ): Response<ResponseBody>
 
     @GET("mission/{id}/details/")
-    suspend fun missionDetails(@Path("id") id: Long): JsonObject
+    suspend fun missionDetails(@Path("id") id: Long): MissionDetails
 
     @POST("mission/{id}/close/")
     suspend fun closeMission(@Path("id") id: Long): Response<Unit>
@@ -239,7 +246,7 @@ internal interface Service {
     suspend fun setImagePriority(@Path("id") id: Long, @Body body: Map<String, Boolean>)
 
     @GET("mission/{id}/timeline/")
-    suspend fun missionTimeline(@Path("id") id: Long, @QueryMap filters: Map<String, String>): JsonObject
+    suspend fun missionTimeline(@Path("id") id: Long, @QueryMap filters: Map<String, String>): MissionTimeline
 
     @FormUrlEncoded
     @POST("mission/{id}/timeline/")

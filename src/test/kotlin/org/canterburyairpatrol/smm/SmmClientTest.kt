@@ -153,7 +153,7 @@ class SmmClientTest {
     }
 
     @Test fun preservesNestedGeometryAndRejectsMalformedCoordinates() {
-        val ring = "[[1,2],[2,3],[3,4],[1,2]]"
+        val ring = "[[1,2],[2,3],[3,4],[1.0,2]]"
         val polygon = parseSearch(feature("MultiPolygon", "[[$ring],[$ring]]"), 31)!!
         assertEquals(8, polygon.waypoints.size)
         assertEquals(2, (polygon.rawGeometry["coordinates"] as List<*>).size)
@@ -204,6 +204,24 @@ class SmmClientTest {
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.assetStatus(7) } }
         reply("""{"command":{"action":"G","latitude":91,"longitude":0}}""")
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.assetCommand(7) } }
+    }
+
+    @Test fun rejectsAbsentFieldsAndEmptyResponses() {
+        val calls = listOf<Pair<String, suspend () -> Any?>>(
+            """{"assets":[{"id":1}]}""" to { client.assets() },
+            """{"assets":[{"id":1,"name":null,"type_id":1,"type_name":"Plane","owner":"CAP"}]}""" to { client.assets() },
+            """{"missions":[{"id":2,"name":"SAR"}]}""" to { client.missions() },
+            "{}" to { client.missions() },
+            "null" to { client.asset(1) },
+            "<html>" to { client.asset(1) },
+            "" to { client.asset(1) },
+        )
+        for ((body, call) in calls) {
+            reply(body)
+            assertThrows(body, InvalidResponseException::class.java) { runBlocking { call() } }
+        }
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.asset(1) } }
     }
 
     @Test fun listsMissionsAndAssignmentStatuses() = runBlocking {

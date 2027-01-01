@@ -1,8 +1,6 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
-import com.google.gson.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
 
@@ -22,10 +20,10 @@ internal fun Response<ResponseBody>.createdMissionId(): Long? {
     }
     val body = textOrNull() ?: return null
     if (body.isEmpty() && code() != 200) return null
-    val result = JsonParser.parseString(body) as? JsonObject
+    val result = parseJson(body) as? JsonObject
     // Token and JSON requests receive the whole mission. Sessions are redirected above.
     val mission = result?.get("mission") as? JsonObject ?: result
-    return (mission?.get("id") as? JsonPrimitive)?.asString?.toLongOrNull()?.takeIf { it > 0 }
+    return mission?.get("id").idOrNull()
         ?: throw InvalidResponseException("Mission creation did not return a valid ID")
 }
 

@@ -1,22 +1,26 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Asset(
     val id: Long,
     val name: String,
-    @SerializedName("type_id") val typeId: Long,
-    @SerializedName("type_name") val typeName: String,
+    @SerialName("type_id") val typeId: Long,
+    @SerialName("type_name") val typeName: String,
     val owner: String,
 )
 
+@Serializable
 data class AssetDetails(
-    @SerializedName("asset_id") val assetId: Long,
+    @SerialName("asset_id") val assetId: Long,
     val name: String,
-    @SerializedName("asset_type") val assetType: String,
+    @SerialName("asset_type") val assetType: String,
     val owner: String,
 )
 
+@Serializable
 data class Mission @JvmOverloads constructor(
     val id: Long,
     val name: String,
@@ -24,74 +28,89 @@ data class Mission @JvmOverloads constructor(
     val creator: String,
     val started: String? = null,
     val closed: String? = null,
-    @SerializedName("closed_by") val closedBy: String? = null,
+    @SerialName("closed_by") val closedBy: String? = null,
     val admin: Boolean = false,
 )
 
+@Serializable
 data class MissionDetails(
     val mission: Mission,
     val me: String,
     val admin: Boolean,
-    @SerializedName("can_add_users") val canAddUsers: Boolean,
-    @SerializedName("can_add_organizations") val canAddOrganizations: Boolean,
-    @SerializedName("mission_users") val members: List<MissionMember>,
-    @SerializedName("mission_organizations") val organizations: List<MissionOrganization>,
+    @SerialName("can_add_users") val canAddUsers: Boolean,
+    @SerialName("can_add_organizations") val canAddOrganizations: Boolean,
+    @SerialName("mission_users") val members: List<MissionMember>,
+    @SerialName("mission_organizations") val organizations: List<MissionOrganization>,
 )
 
+@Serializable
 data class MissionMember(
-    @SerializedName("user_id") val userId: Long,
+    @SerialName("user_id") val userId: Long,
     val user: String,
     val permissions: MissionPermissions,
 )
 
+@Serializable
 data class MissionOrganization(val organization: OrganizationSummary, val permissions: MissionPermissions)
+@Serializable
 data class OrganizationSummary(val id: Long, val name: String)
 
+// A permission that is not mentioned has not been granted.
+@Serializable
 data class MissionPermissions(
-    val admin: Boolean,
-    @SerializedName("add_user") val addUser: Boolean,
-    @SerializedName("add_organization") val addOrganization: Boolean,
+    val admin: Boolean = false,
+    @SerialName("add_user") val addUser: Boolean = false,
+    @SerialName("add_organization") val addOrganization: Boolean = false,
 )
 
 enum class MissionPermission { ADMIN, ADD_USER, ADD_ORGANIZATION }
 
+@Serializable
 data class AssetMission(
-    @SerializedName("mission_id") val missionId: Long?,
-    @SerializedName("mission_name") val missionName: String?,
-    @SerializedName("current_search_id") val currentSearchId: Long?,
-    @SerializedName("queued_search_id") val queuedSearchId: Long?,
-    @SerializedName("last_command") val lastCommand: AssetCommand?,
+    @SerialName("mission_id") val missionId: Long?,
+    @SerialName("mission_name") val missionName: String?,
+    @SerialName("current_search_id") val currentSearchId: Long?,
+    @SerialName("queued_search_id") val queuedSearchId: Long?,
+    @Serializable(with = PendingCommandSerializer::class)
+    @SerialName("last_command") val lastCommand: AssetCommand? = null,
 )
 
+@Serializable
 data class AssetStatusValue(val id: Long, val name: String, val description: String?, val inop: Boolean)
 
+@Serializable
 data class AssetStatus(val status: String, val inop: Boolean, val since: String, val notes: String?)
 
+@Serializable
 data class CommandTarget(val id: Long, val name: String)
+@Serializable
 data class CommandChoice(val value: String, val label: String)
 
+@Serializable
 data class AssetCommandOptions(
     val assets: List<CommandTarget>,
     val commands: List<CommandChoice>,
-    @SerializedName("requires_position") val requiresPosition: List<String>,
+    @SerialName("requires_position") val requiresPosition: List<String>,
 )
 
+@Serializable
 data class CommandResponse(
-    @SerializedName("set") val respondedAt: String?,
+    @SerialName("set") val respondedAt: String?,
     val by: String?,
     val type: String?,
     val message: String?,
 )
 
+@Serializable
 data class AssetCommand @JvmOverloads constructor(
     val action: String,
-    @SerializedName("action_txt") val actionText: String?,
+    @SerialName("action_txt") val actionText: String?,
     val reason: String?,
     val issued: String?,
     val latitude: Double?,
     val longitude: Double?,
     val id: Long? = null,
-    @SerializedName("issued_by") val issuedBy: String? = null,
+    @SerialName("issued_by") val issuedBy: String? = null,
     val response: CommandResponse? = null,
 ) {
     val hasResponse: Boolean get() = response?.respondedAt != null
@@ -115,35 +134,40 @@ data class Position(
     )
 }
 
+@Serializable
 data class TokenInfo(
-    @SerializedName("scope_type") val scopeType: String,
-    @SerializedName("organization_id") val organizationId: Long?,
-    @SerializedName("asset_id") val assetId: Long?,
-    @SerializedName("mission_id") val missionId: Long?,
-    @SerializedName("can_read") val canRead: Boolean,
-    @SerializedName("can_write") val canWrite: Boolean,
-    @SerializedName("can_admin") val canAdmin: Boolean,
+    @SerialName("scope_type") val scopeType: String,
+    @SerialName("organization_id") val organizationId: Long?,
+    @SerialName("asset_id") val assetId: Long?,
+    @SerialName("mission_id") val missionId: Long?,
+    @SerialName("can_read") val canRead: Boolean = false,
+    @SerialName("can_write") val canWrite: Boolean = false,
+    @SerialName("can_admin") val canAdmin: Boolean = false,
     val expires: String?,
 )
 
 enum class MissionFilter { ALL, ACTIVE, CLOSED }
 
+@Serializable
 data class AssetType(val id: Long, val name: String)
 
+@Serializable
 data class MissionAsset(
     val id: Long,
     val name: String,
-    @SerializedName("type_id") val typeId: Long?,
-    @SerializedName("type_name") val typeName: String?,
-    @SerializedName("icon_url") val iconUrl: String?,
+    @SerialName("type_id") val typeId: Long?,
+    @SerialName("type_name") val typeName: String?,
+    @SerialName("icon_url") val iconUrl: String?,
     val status: MissionAssetStatus?,
 )
 
+@Serializable
 data class MissionAssetStatus(
     val status: String,
-    @SerializedName("status_description") val description: String?,
+    @SerialName("status_description") val description: String?,
     val since: String,
     val notes: String?,
 )
 
+@Serializable
 data class MissionAssetStatusValue(val id: Long, val name: String, val description: String?)

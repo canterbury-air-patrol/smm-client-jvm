@@ -1,6 +1,7 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.*
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 
 data class SearchOffer(val id: Long, val distance: Long?, val length: Long?, val sweepWidth: Long?)
@@ -19,14 +20,13 @@ private fun invalid(field: String): Nothing = throw InvalidResponseException("In
 
 private fun JsonObject.metric(name: String): Long? {
     val value = get(name) ?: return null
-    return (value as? JsonPrimitive)?.takeIf { it.isNumber }?.asString?.toLongOrNull()
-        ?.takeIf { it >= 0 } ?: invalid(name)
+    return value.wholeNumberOrNull()?.takeIf { it >= 0 } ?: invalid(name)
 }
 
 internal fun parseOffer(body: String, url: HttpUrl): SearchOffer? {
-    val data = JsonParser.parseString(body) as? JsonObject ?: invalid("offer")
-    if (data.size() == 0) return null
-    val path = (data["object_url"] as? JsonPrimitive)?.asString ?: invalid("URL")
+    val data = parseJson(body) as? JsonObject ?: invalid("offer")
+    if (data.isEmpty()) return null
+    val path = data["object_url"].stringOrNull() ?: invalid("URL")
     if (path == "/") return null
     // Extract only the ID. All subsequent requests use our configured server.
     val base = url.toString().removeSuffix("search/find/closest/")
@@ -37,10 +37,10 @@ internal fun parseOffer(body: String, url: HttpUrl): SearchOffer? {
 }
 
 internal fun parseSearch(body: String, searchId: Long): SearchData? {
-    val collection = JsonParser.parseString(body) as? JsonObject ?: invalid("collection")
-    if (collection.size() == 0) return null
+    val collection = parseJson(body) as? JsonObject ?: invalid("collection")
+    if (collection.isEmpty()) return null
     val features = collection["features"] as? JsonArray ?: invalid("features")
-    if (features.size() == 0) return null
+    if (features.isEmpty()) return null
     val feature = parseFeature(features[0])
     if (feature.id != searchId) invalid("id")
     return feature.asSearch()

@@ -1,8 +1,7 @@
 package org.canterburyairpatrol.smm
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
-import com.google.gson.JsonPrimitive
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import java.time.Instant
 
 enum class TimelineOrder { ASC, DESC }
@@ -29,35 +28,17 @@ data class TimelineFilter @JvmOverloads constructor(
     }
 }
 
-data class MissionTimeline(val mission: Mission, val entries: List<TimelineEntry>)
+@Serializable
+data class MissionTimeline(val mission: Mission, @SerialName("timeline") val entries: List<TimelineEntry>)
 
+@Serializable
 data class TimelineEntry(
     val id: Long,
     val creator: String,
     val timestamp: String,
-    val eventTypeCode: String,
-    val eventType: String,
+    @SerialName("event_type_code") val eventTypeCode: String,
+    @SerialName("event_type") val eventType: String,
     val message: String,
     val url: String?,
-    val canEdit: Boolean,
+    @SerialName("can_edit") val canEdit: Boolean,
 )
-
-private fun JsonObject.text(key: String): String =
-    (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.asString
-        ?: throw InvalidResponseException("Invalid timeline $key")
-
-internal fun JsonObject.timelineEntries(): List<TimelineEntry> {
-    val rows = get("timeline") as? JsonArray ?: throw InvalidResponseException("Missing timeline")
-    return rows.map { row ->
-        val data = row as? JsonObject ?: throw InvalidResponseException("Invalid timeline entry")
-        val id = (data["id"] as? JsonPrimitive)?.asString?.toLongOrNull()?.takeIf { it > 0 }
-            ?: throw InvalidResponseException("Invalid timeline entry ID")
-        val editable = (data["can_edit"] as? JsonPrimitive)?.takeIf { it.isBoolean }?.asBoolean
-            ?: throw InvalidResponseException("Invalid timeline permissions")
-        TimelineEntry(
-            id, data.text("creator"), data.text("timestamp"), data.text("event_type_code"),
-            data.text("event_type"), data.text("message"),
-            if (data["url"]?.isJsonNull == false) data.text("url") else null, editable,
-        )
-    }
-}
