@@ -10,14 +10,14 @@ internal fun Response<ResponseBody>.createdMissionId(): Long? {
     val location = headers()["Location"]
     if (code() == 302 || (isSuccessful && location != null)) {
         body()?.close()
-        errorBody()?.close()
         val url = raw().request.url
         val prefix = url.encodedPath.removeSuffix("/mission/new/")
         val path = location?.removePrefix(url.toString().removeSuffix(url.encodedPath))?.removePrefix(prefix)
         val id = Regex("/mission/([0-9]+)/(?:details/)?").matchEntire(path.orEmpty())?.groupValues?.get(1)
             ?.toLongOrNull()?.takeIf { it > 0 }
+        if (id == null && code() == 302) throw failure()
+        errorBody()?.close()
         if (id != null) return id
-        if (code() == 302) throw SmmHttpException(code())
         throw InvalidResponseException("Invalid mission location")
     }
     val body = textOrNull() ?: return null
