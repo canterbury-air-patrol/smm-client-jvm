@@ -46,7 +46,7 @@ suspend fun track(url: String, username: String, password: String, assetId: Long
 }
 ```
 
-Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees.
+Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees. Altitude, heading and fix are optional. Omit any the device cannot measure.
 
 ### Lifecycle and HTTP settings
 

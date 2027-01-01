@@ -91,6 +91,10 @@ class SmmClientTest {
         assertEquals("/smm/data/assets/42/position/add/", report.url.encodedPath)
         assertEquals("lat=-43.5&lon=172.6&alt=35.5&heading=270&fix=3", report.body!!.utf8())
         assertEquals(-43.3, client.reportAssetPosition(42, position)!!.latitude)
+        server.takeRequest()
+        reply("Continue")
+        client.reportAssetPosition(42, Position(-43.5, 172.6, heading = 0))
+        assertEquals("lat=-43.5&lon=172.6&heading=0", server.takeRequest().body!!.utf8())
     }
 
     @Test fun closeReleasesOnlyItsOwnHttpClient() {
