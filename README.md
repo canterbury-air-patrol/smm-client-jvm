@@ -236,9 +236,9 @@ with `mavenCentral()` once the release is available.
 
 ### One-time setup
 
-Create a GitHub Actions environment named `maven-central`. Restrict deployments
-to trusted release tags and protect creation of those tags. Add these environment
-secrets in GitHub Settings.
+The GitHub Actions environment `maven-central` accepts deployments only from `v*` tags,
+and only repository administrators can create, move or delete those tags. Add these
+environment secrets in GitHub Settings.
 
 | Secret | Value |
 | --- | --- |

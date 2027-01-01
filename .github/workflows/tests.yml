@@ -34,16 +34,17 @@ jobs:
         run: ./gradlew dokkaGeneratePublicationHtml generatePomFileForMavenPublication
 
   integration:
-    name: Integration tests (${{ matrix.server }} SMM)
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - server: pinned
+          # Branch rules require this check by name.
+          - name: SMM and PostGIS integration tests
             image: ''
-          - server: latest
+          - name: Integration tests with the latest SMM
             image: canterburyairpatrol/search-management-map:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
