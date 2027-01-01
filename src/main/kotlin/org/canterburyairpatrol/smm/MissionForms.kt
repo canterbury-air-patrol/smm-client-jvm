@@ -23,7 +23,9 @@ internal fun Response<ResponseBody>.createdMissionId(): Long? {
     val body = textOrNull() ?: return null
     if (body.isEmpty() && code() != 200) return null
     val result = JsonParser.parseString(body) as? JsonObject
-    return (result?.get("id") as? JsonPrimitive)?.asString?.toLongOrNull()?.takeIf { it > 0 }
+    // Token and JSON requests receive the whole mission. Sessions are redirected above.
+    val mission = result?.get("mission") as? JsonObject ?: result
+    return (mission?.get("id") as? JsonPrimitive)?.asString?.toLongOrNull()?.takeIf { it > 0 }
         ?: throw InvalidResponseException("Mission creation did not return a valid ID")
 }
 
