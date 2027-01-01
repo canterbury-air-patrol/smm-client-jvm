@@ -48,6 +48,10 @@ class SmmIntegrationTest {
         val reply = device.respondToAssetCommand(asset.id, checkNotNull(command.id), "ACK", "Received")
         assertEquals("Received", reply?.response?.message)
         assertEquals(origin, client.maps.assetHistory(id, asset.id).single().waypoints.single())
+        device.reportAssetPosition(asset.id, Position(-43.6, 172.7))
+        val latest = client.maps.layer(id, MapLayer.ASSET_POSITIONS).single()
+        assertEquals(Waypoint(-43.6, 172.7), latest.waypoints.single())
+        assertNull(latest.properties["heading"])
 
         val point = checkNotNull(client.maps.createFeature(id, MapDrawing.waypoint(origin, "Datum")))
         val plan = SearchPlan.sector(point.id, asset.typeId, 100)

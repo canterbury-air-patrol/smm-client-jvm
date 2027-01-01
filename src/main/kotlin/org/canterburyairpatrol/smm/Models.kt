@@ -116,22 +116,26 @@ data class AssetCommand @JvmOverloads constructor(
     val hasResponse: Boolean get() = response?.respondedAt != null
 }
 
-data class Position(
+/** Leave a measurement null when the device cannot supply it, so that SMM records it as unknown. */
+data class Position @JvmOverloads constructor(
     val latitude: Double,
     val longitude: Double,
-    val altitude: Double,
-    val heading: Int,
-    val fix: Int,
+    val altitude: Double? = null,
+    val heading: Int? = null,
+    val fix: Int? = null,
 ) {
     init {
         require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
-        require(altitude.isFinite())
+        require(altitude == null || altitude.isFinite())
     }
 
-    internal fun fields() = mapOf(
-        "lat" to latitude.toString(), "lon" to longitude.toString(),
-        "alt" to altitude.toString(), "heading" to heading.toString(), "fix" to fix.toString(),
-    )
+    internal fun fields() = buildMap {
+        put("lat", latitude.toString())
+        put("lon", longitude.toString())
+        altitude?.let { put("alt", it.toString()) }
+        heading?.let { put("heading", it.toString()) }
+        fix?.let { put("fix", it.toString()) }
+    }
 }
 
 @Serializable
