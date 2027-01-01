@@ -48,6 +48,17 @@ suspend fun track(url: String, username: String, password: String, assetId: Long
 
 Use `reportUserPosition(missionId, username, position)` for the signed-in user's track in an open mission. Coordinates are decimal degrees, altitude is in metres and heading is in degrees.
 
+### Lifecycle and HTTP settings
+
+`SmmClient` is `AutoCloseable`. Call `close()` when finished with it, or wrap it in `use`. Idle connection threads can otherwise keep a command-line program running for about a minute.
+
+Pass your own `OkHttpClient` to set timeouts, trust a private certificate authority, add logging or share connections between clients. You remain responsible for shutting it down. Redirects and connection retries stay disabled and its cookies are ignored.
+
+```kotlin
+val http = OkHttpClient.Builder().callTimeout(Duration.ofSeconds(20)).build()
+val client = SmmClient.withToken(url, token, http)
+```
+
 ## Asset status and commands
 
 Use `assetStatusValues()` to find a global status ID, then call `setAssetStatus(assetId, valueId, notes)`. Read the current status with `assetStatus(assetId)` or poll the current command with `assetCommand(assetId)`. Both return null when unset. Commands include the issuer and recorded response when available. If the server supplies only display text, `action` is empty and `actionText` contains that text.

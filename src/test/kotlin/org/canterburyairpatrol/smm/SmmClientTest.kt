@@ -3,10 +3,17 @@ package org.canterburyairpatrol.smm
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.time.Duration
 
 class SmmClientTest {
     private val server = MockWebServer()
@@ -84,6 +91,36 @@ class SmmClientTest {
         assertEquals("/smm/data/assets/42/position/add/", report.url.encodedPath)
         assertEquals("lat=-43.5&lon=172.6&alt=35.5&heading=270&fix=3", report.body!!.utf8())
         assertEquals(-43.3, client.reportAssetPosition(42, position)!!.latitude)
+    }
+
+    @Test fun closeReleasesOnlyItsOwnHttpClient() {
+        reply("""{"assets":[]}""")
+        runBlocking { client.assets() }
+        client.close()
+        assertThrows(IOException::class.java) { runBlocking { client.assets() } }
+
+        val shared = OkHttpClient.Builder().readTimeout(Duration.ofMillis(200)).build()
+        val borrower = SmmClient.withToken(base, "secret", shared)
+        borrower.close()
+        assertFalse(shared.dispatcher.executorService.isShutdown)
+        // Nothing is enqueued, so the caller's read timeout applies.
+        assertThrows(SocketTimeoutException::class.java) { runBlocking { borrower.tokenInfo() } }
+        shared.dispatcher.executorService.shutdown()
+    }
+
+    @Test fun ignoresRedirectAndCookieSettingsOfSuppliedClient() {
+        val jar = object : CookieJar {
+            override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) = fail("Shared cookies")
+            override fun loadForRequest(url: HttpUrl) = listOf(Cookie.Builder().domain("127.0.0.1").name("a").value("b").build())
+        }
+        val shared = OkHttpClient.Builder().followRedirects(true).cookieJar(jar).build()
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "/x/").addHeader("Set-Cookie", "c=d").build())
+        SmmClient.withToken(base, "secret", shared).use {
+            assertThrows(SmmHttpException::class.java) { runBlocking { it.tokenInfo() } }
+        }
+        assertNull(server.takeRequest().headers["Cookie"])
+        assertEquals(1, server.requestCount)
+        shared.dispatcher.executorService.shutdown()
     }
 
     @Test fun rejectsInsecureRemoteUrl() {
