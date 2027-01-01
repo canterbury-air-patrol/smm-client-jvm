@@ -6,6 +6,8 @@ A JVM library for Search Management Map (SMM). It targets Java 17 and has no And
 
 Use JDK 17 or newer with the Gradle wrapper. Run `./gradlew build` for the library and local HTTP tests. The tests do not require an SMM account.
 
+The build also compares the public API with `api/smm-client-jvm.api`. After an intended change, run `./gradlew updateKotlinAbi` and commit the updated file so that reviewers can see what callers will notice.
+
 To consume a checkout directly, add `includeBuild("../smm-client-jvm")` to the consumer's `settings.gradle.kts`, adjusting the path as needed. Add this dependency to its build script.
 
 ```kotlin
