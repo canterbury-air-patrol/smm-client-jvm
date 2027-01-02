@@ -77,6 +77,17 @@ class SmmIntegrationTest {
         assertNull(client.assets.mission(asset.id).missionId)
     }
 
+    @Test fun restoresAndEndsSession() = runBlocking {
+        val client = login()
+        val saved = checkNotNull(client.session)
+        val restored = SmmClient.withSession(url, saved)
+        assertNotNull(restored.missions.create("Restored session"))
+        restored.logout()
+        // The server has forgotten the session, whichever client still holds its cookies.
+        val error = runCatching { client.missions.list() }.exceptionOrNull()
+        assertTrue("$error", error is SessionExpiredException)
+    }
+
     @Test fun createsAndListsMissionsWithToken() = runBlocking {
         val client = SmmClient.withToken(url, System.getenv("SMM_TEST_MISSION_TOKEN"))
         val id = checkNotNull(client.missions.create("Token flight", "Created by a token"))

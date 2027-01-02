@@ -35,6 +35,9 @@ internal interface Service {
     @POST("accounts/login/")
     suspend fun login(@Field("username") username: String, @Field("password") password: String): Response<Unit>
 
+    @POST("accounts/logout/")
+    suspend fun logout(): Response<Unit>
+
     @GET("tokens/current/")
     suspend fun tokenInfo(): TokenInfo
 
