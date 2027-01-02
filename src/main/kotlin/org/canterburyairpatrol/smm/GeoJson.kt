@@ -8,6 +8,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import java.time.Instant
 
+/**
+ * One item on the map.
+ *
+ * @property properties the server's metadata, in which whole numbers are `Long` and others `Double`
+ * @property rawGeometry the GeoJSON geometry, in which every number is a `Double`
+ */
 @ConsistentCopyVisibility
 data class MapFeature internal constructor(
     val id: Long,
@@ -64,14 +70,14 @@ private fun MutableList<Waypoint>.collectPoints(kind: String, coords: JsonElemen
     for (part in parts) collectPoints(child, part)
 }
 
-private fun JsonElement.toValue(): Any? = when (this) {
+private fun JsonElement.toValue(wholeNumbers: Boolean): Any? = when (this) {
     is JsonNull -> null
-    is JsonObject -> toMap()
-    is JsonArray -> map { it.toValue() }
-    is JsonPrimitive -> if (isString) content else booleanOrNull ?: wholeNumberOrNull() ?: number()
+    is JsonObject -> toMap(wholeNumbers)
+    is JsonArray -> map { it.toValue(wholeNumbers) }
+    is JsonPrimitive -> if (isString) content else booleanOrNull ?: (if (wholeNumbers) wholeNumberOrNull() else null) ?: number()
 }
 
-private fun JsonObject.toMap(): Map<String, Any?> = mapValues { it.value.toValue() }
+private fun JsonObject.toMap(wholeNumbers: Boolean): Map<String, Any?> = mapValues { it.value.toValue(wholeNumbers) }
 
 private fun JsonElement.featureId(): Long = idOrNull() ?: invalid("feature ID")
 
@@ -89,7 +95,7 @@ private fun parseGeometry(feature: JsonObject, properties: JsonObject): SearchPr
     val geometry = feature["geometry"] as? JsonObject ?: invalid("geometry")
     val kind = geometry["type"].stringOrNull() ?: invalid("geometry type")
     val points = buildList { collectPoints(kind, geometry["coordinates"]) }
-    return SearchPreview(kind, points, properties.toMap(), geometry.toMap())
+    return SearchPreview(kind, points, properties.toMap(wholeNumbers = true), geometry.toMap(wholeNumbers = false))
 }
 
 internal fun parsePreview(body: String): SearchPreview {
