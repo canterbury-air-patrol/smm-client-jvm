@@ -54,13 +54,13 @@ class AssetOperations internal constructor(private val service: Service) {
         service.assetTypes().types
     }
 
+    /** Check [PositionReport.recorded]. SMM discards positions from assets that are not on a mission. */
     @JvmSynthetic
-    suspend fun reportPosition(id: Long, position: Position): AssetCommand? = request {
-        val body = service.reportAssetPosition(id, position.fields()).textOrNull() ?: return@request null
-        when (body) {
-            "Continue" -> null
-            "", "null" -> throw InvalidResponseException("Missing position response")
-            else -> parseCommand(parseJson(body))
+    suspend fun reportPosition(id: Long, position: Position): PositionReport = request {
+        when (val body = service.reportAssetPosition(id, position.fields()).textOrNull()) {
+            "Continue" -> PositionReport(recorded = false, command = null)
+            null, "", "null" -> throw InvalidResponseException("Missing position response")
+            else -> PositionReport(recorded = true, command = parseCommand(parseJson(body)))
         }
     }
 

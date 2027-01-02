@@ -160,6 +160,15 @@ data class Position @JvmOverloads constructor(
     }
 }
 
+/**
+ * The outcome of reporting an asset's position.
+ *
+ * @property recorded false when the asset is not on a mission, so SMM did not store the position
+ * @property command the asset's current command, if it has one
+ */
+@ConsistentCopyVisibility
+data class PositionReport internal constructor(val recorded: Boolean, val command: AssetCommand?)
+
 @Serializable
 @ConsistentCopyVisibility
 data class TokenInfo internal constructor(
