@@ -1,14 +1,25 @@
 package org.canterburyairpatrol.smm
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MissionMapsTest {
     private val server = MockWebServer()
     private val maps by lazy { SmmClient.withToken("http://127.0.0.1:${server.port}/smm", "device").maps }
@@ -163,6 +174,28 @@ class MissionMapsTest {
         assertEquals(8L, maps.downloadImage(9, output))
         assertEquals("original", output.toString())
         assertEquals("/smm/image/9/full/", server.takeRequest().target)
+    }
+
+    @Test fun cancellingStopsDownload() = runBlocking {
+        server.enqueue(
+            MockResponse.Builder().addHeader("Content-Type", "image/png")
+                .body("x".repeat(5000)).throttleBody(1000, 1, TimeUnit.SECONDS).build(),
+        )
+        val started = CompletableDeferred<Unit>()
+        val output = object : ByteArrayOutputStream() {
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                super.write(b, off, len)
+                started.complete(Unit)
+            }
+        }
+        val download = CoroutineScope(Dispatchers.Default).async { maps.downloadImage(9, output) }
+        started.await()
+        withTimeout(1500) { download.cancelAndJoin() }
+        assertTrue(download.getCompletionExceptionOrNull() is CancellationException)
+        assertTrue(output.size() < 5000)
+        // The client is still usable.
+        reply()
+        assertTrue(maps.layer(4, MapLayer.LINES).isEmpty())
     }
 
     @Test fun uploadsMultipartAndChangesPriorityWithSession() = runBlocking {

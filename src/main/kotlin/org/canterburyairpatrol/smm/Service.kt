@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -244,7 +245,7 @@ internal interface Service {
     @Streaming
     @Headers("Accept: image/*")
     @GET("image/{id}/{size}/")
-    suspend fun image(@Path("id") id: Long, @Path("size") size: String): ResponseBody
+    fun image(@Path("id") id: Long, @Path("size") size: String): Call<ResponseBody>
 
     @PATCH("image/{id}/priority/")
     suspend fun setImagePriority(@Path("id") id: Long, @Body body: Map<String, Boolean>)
