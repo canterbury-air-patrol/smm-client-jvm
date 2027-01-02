@@ -16,6 +16,7 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 
 class SmmClientTest {
     private val server = MockWebServer()
@@ -131,6 +132,19 @@ class SmmClientTest {
         // Nothing is enqueued, so the caller's read timeout applies.
         assertThrows(SocketTimeoutException::class.java) { runBlocking { borrower.tokenInfo() } }
         shared.dispatcher.executorService.shutdown()
+    }
+
+    @Test fun closeLetsQueuedCallsFinish() = runBlocking {
+        // OkHttp runs five calls to a host at once and queues the rest.
+        repeat(8) {
+            server.enqueue(MockResponse.Builder().body("""{"assets":[]}""").headersDelay(300, TimeUnit.MILLISECONDS).build())
+        }
+        val calls = List(8) { client.assets.listAsync() }
+        repeat(5) { server.takeRequest() }
+        client.close()
+        for (call in calls) assertTrue(call.get(5, TimeUnit.SECONDS).isEmpty())
+        val error = assertThrows(IOException::class.java) { runBlocking { client.assets.list() } }
+        assertEquals("The SMM client is closed", error.message)
     }
 
     @Test fun ignoresRedirectAndCookieSettingsOfSuppliedClient() {
