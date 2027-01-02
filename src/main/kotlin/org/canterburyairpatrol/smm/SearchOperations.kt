@@ -4,7 +4,7 @@ package org.canterburyairpatrol.smm
 class SearchOperations internal constructor(private val service: Service) {
     @JvmSynthetic
     suspend fun next(assetId: Long, latitude: Double, longitude: Double): SearchOffer? = request {
-        require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
+        requireCoordinates(latitude, longitude)
         val response = service.nextSearch(assetId, latitude, longitude)
         if (response.code() == 404) {
             response.errorBody()?.close()
@@ -22,7 +22,9 @@ class SearchOperations internal constructor(private val service: Service) {
     @JvmSynthetic
     suspend fun create(plan: SearchPlan, idempotencyKey: String? = null): SearchData? = request {
         if (idempotencyKey != null) {
-            require(idempotencyKey.isNotBlank() && idempotencyKey.length <= 255 && idempotencyKey.all { it.code in 32..126 })
+            require(idempotencyKey.isNotBlank() && idempotencyKey.length <= 255 && idempotencyKey.all { it.code in 32..126 }) {
+                "Idempotency key must contain 1 to 255 printable ASCII characters"
+            }
         }
         val body = service.createSearch(plan.path, plan.fields, idempotencyKey).textOrNull() ?: return@request null
         singleFeature(body).asSearch()

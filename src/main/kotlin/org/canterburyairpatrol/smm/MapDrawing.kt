@@ -1,8 +1,9 @@
 package org.canterburyairpatrol.smm
 
-internal fun Waypoint.validate() {
+internal fun requireCoordinates(latitude: Double, longitude: Double) =
     require(latitude in -90.0..90.0 && longitude in -180.0..180.0) { "Invalid latitude or longitude" }
-}
+
+internal fun Waypoint.validate() = requireCoordinates(latitude, longitude)
 
 /** The server accepts one point, one line or a single exterior polygon ring per edit. */
 class MapDrawing private constructor(

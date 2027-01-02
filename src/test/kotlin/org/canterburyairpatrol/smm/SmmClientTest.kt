@@ -151,6 +151,18 @@ class SmmClientTest {
         assertEquals(2, server.requestCount)
     }
 
+    @Test fun rejectsImpossiblePositions() {
+        for ((message, build) in listOf<Pair<String, () -> Position>>(
+            "Invalid latitude or longitude" to { Position(91.0, 0.0) },
+            "Altitude must be a finite number" to { Position(0.0, 0.0, altitude = Double.NaN) },
+            "Heading must be between 0 and 360 degrees" to { Position(0.0, 0.0, heading = -1) },
+            "Heading must be between 0 and 360 degrees" to { Position(0.0, 0.0, heading = 361) },
+        )) {
+            assertEquals(message, assertThrows(IllegalArgumentException::class.java) { build() }.message)
+        }
+        assertEquals(360, Position(0.0, 0.0, heading = 360).heading)
+    }
+
     @Test fun closeReleasesOnlyItsOwnHttpClient() {
         reply("""{"assets":[]}""")
         runBlocking { client.assets.list() }
