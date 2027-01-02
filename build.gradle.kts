@@ -37,7 +37,7 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp-java-net-cookiejar:5.5.1")
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     constraints {
         add("ktlint", "ch.qos.logback:logback-classic:1.5.38") {
             because("ktlint 1.5.0 selects a release with known vulnerabilities")
