@@ -276,47 +276,6 @@ public final class org/canterburyairpatrol/smm/MapFeature {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class org/canterburyairpatrol/smm/MapFeatures : java/util/List, kotlin/jvm/internal/markers/KMappedMarker {
-	public synthetic fun add (ILjava/lang/Object;)V
-	public fun add (ILorg/canterburyairpatrol/smm/MapFeature;)V
-	public synthetic fun add (Ljava/lang/Object;)Z
-	public fun add (Lorg/canterburyairpatrol/smm/MapFeature;)Z
-	public fun addAll (ILjava/util/Collection;)Z
-	public fun addAll (Ljava/util/Collection;)Z
-	public fun clear ()V
-	public final fun contains (Ljava/lang/Object;)Z
-	public fun contains (Lorg/canterburyairpatrol/smm/MapFeature;)Z
-	public fun containsAll (Ljava/util/Collection;)Z
-	public fun equals (Ljava/lang/Object;)Z
-	public synthetic fun get (I)Ljava/lang/Object;
-	public fun get (I)Lorg/canterburyairpatrol/smm/MapFeature;
-	public final fun getRejected ()Ljava/util/List;
-	public fun getSize ()I
-	public fun hashCode ()I
-	public final fun indexOf (Ljava/lang/Object;)I
-	public fun indexOf (Lorg/canterburyairpatrol/smm/MapFeature;)I
-	public fun isEmpty ()Z
-	public fun iterator ()Ljava/util/Iterator;
-	public final fun lastIndexOf (Ljava/lang/Object;)I
-	public fun lastIndexOf (Lorg/canterburyairpatrol/smm/MapFeature;)I
-	public fun listIterator ()Ljava/util/ListIterator;
-	public fun listIterator (I)Ljava/util/ListIterator;
-	public synthetic fun remove (I)Ljava/lang/Object;
-	public fun remove (I)Lorg/canterburyairpatrol/smm/MapFeature;
-	public fun remove (Ljava/lang/Object;)Z
-	public fun removeAll (Ljava/util/Collection;)Z
-	public fun replaceAll (Ljava/util/function/UnaryOperator;)V
-	public fun retainAll (Ljava/util/Collection;)Z
-	public synthetic fun set (ILjava/lang/Object;)Ljava/lang/Object;
-	public fun set (ILorg/canterburyairpatrol/smm/MapFeature;)Lorg/canterburyairpatrol/smm/MapFeature;
-	public final fun size ()I
-	public fun sort (Ljava/util/Comparator;)V
-	public fun subList (II)Ljava/util/List;
-	public fun toArray ()[Ljava/lang/Object;
-	public fun toArray ([Ljava/lang/Object;)[Ljava/lang/Object;
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class org/canterburyairpatrol/smm/MapLayer : java/lang/Enum {
 	public static final field ASSET_POSITIONS Lorg/canterburyairpatrol/smm/MapLayer;
 	public static final field IMAGES Lorg/canterburyairpatrol/smm/MapLayer;
@@ -604,9 +563,9 @@ public final class org/canterburyairpatrol/smm/MissionPermissions$Companion {
 public final class org/canterburyairpatrol/smm/MissionTimeline {
 	public static final field Companion Lorg/canterburyairpatrol/smm/MissionTimeline$Companion;
 	public final fun component1 ()Lorg/canterburyairpatrol/smm/Mission;
-	public final fun component2 ()Ljava/util/List;
+	public final fun component2 ()Lorg/canterburyairpatrol/smm/PartialList;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getEntries ()Ljava/util/List;
+	public final fun getEntries ()Lorg/canterburyairpatrol/smm/PartialList;
 	public final fun getMission ()Lorg/canterburyairpatrol/smm/Mission;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -629,6 +588,39 @@ public final class org/canterburyairpatrol/smm/OrganizationSummary {
 
 public final class org/canterburyairpatrol/smm/OrganizationSummary$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class org/canterburyairpatrol/smm/PartialList : java/util/List, kotlin/jvm/internal/markers/KMappedMarker {
+	public fun add (ILjava/lang/Object;)V
+	public fun add (Ljava/lang/Object;)Z
+	public fun addAll (ILjava/util/Collection;)Z
+	public fun addAll (Ljava/util/Collection;)Z
+	public fun clear ()V
+	public fun contains (Ljava/lang/Object;)Z
+	public fun containsAll (Ljava/util/Collection;)Z
+	public fun equals (Ljava/lang/Object;)Z
+	public fun get (I)Ljava/lang/Object;
+	public final fun getRejected ()Ljava/util/List;
+	public fun getSize ()I
+	public fun hashCode ()I
+	public fun indexOf (Ljava/lang/Object;)I
+	public fun isEmpty ()Z
+	public fun iterator ()Ljava/util/Iterator;
+	public fun lastIndexOf (Ljava/lang/Object;)I
+	public fun listIterator ()Ljava/util/ListIterator;
+	public fun listIterator (I)Ljava/util/ListIterator;
+	public fun remove (I)Ljava/lang/Object;
+	public fun remove (Ljava/lang/Object;)Z
+	public fun removeAll (Ljava/util/Collection;)Z
+	public fun replaceAll (Ljava/util/function/UnaryOperator;)V
+	public fun retainAll (Ljava/util/Collection;)Z
+	public fun set (ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun size ()I
+	public fun sort (Ljava/util/Comparator;)V
+	public fun subList (II)Ljava/util/List;
+	public fun toArray ()[Ljava/lang/Object;
+	public fun toArray ([Ljava/lang/Object;)[Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class org/canterburyairpatrol/smm/Position {
@@ -664,7 +656,7 @@ public final class org/canterburyairpatrol/smm/PositionReport {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class org/canterburyairpatrol/smm/RejectedFeature {
+public final class org/canterburyairpatrol/smm/RejectedItem {
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
 	public fun equals (Ljava/lang/Object;)Z

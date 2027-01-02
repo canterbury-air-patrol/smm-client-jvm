@@ -351,6 +351,20 @@ class SmmClientTest {
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.assets.reportPosition(7, position) } }
     }
 
+    @Test fun keepsReadableMissionsAndAssets() = runBlocking {
+        reply("""{"missions":[{"id":1,"name":"A","creator":null},{"id":2,"name":"B","creator":"Lee"}]}""")
+        val missions = client.missions.list()
+        assertEquals(listOf(2L), missions.map { it.id })
+        assertEquals(0, missions.rejected.single().index)
+        assertTrue(missions.rejected.single().reason.isNotBlank())
+        reply("""{"assets":[{"id":7,"name":"Plane","type_id":1,"type_name":"Aircraft","owner":"CAP"},{"id":8}]}""")
+        val assets = client.assets.list()
+        assertEquals(7L, assets.single().id)
+        assertEquals(1, assets.rejected.single().index)
+        reply("""{"assets":[{"id":7,"name":"Plane"},"?"]}""")
+        assertEquals(1, client.missions.assets(5).rejected.single().index)
+    }
+
     @Test fun listsMissionsAndAssignmentStatuses() = runBlocking {
         reply("""{"asset_types":[{"id":1,"name":"Plane"}]}""")
         reply("""{"missions":[]}""")

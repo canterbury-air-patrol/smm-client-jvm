@@ -33,7 +33,11 @@ data class TimelineFilter @JvmOverloads constructor(
 
 @Serializable
 @ConsistentCopyVisibility
-data class MissionTimeline internal constructor(val mission: Mission, @SerialName("timeline") val entries: List<TimelineEntry>)
+data class MissionTimeline internal constructor(
+    val mission: Mission,
+    @Serializable(with = PartialListSerializer::class)
+    @SerialName("timeline") val entries: PartialList<TimelineEntry>,
+)
 
 @Serializable
 @ConsistentCopyVisibility

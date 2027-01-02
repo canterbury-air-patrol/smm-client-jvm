@@ -10,16 +10,16 @@ import retrofit2.Response
 import retrofit2.http.*
 
 @Serializable
-internal data class Assets(val assets: List<Asset>)
+internal data class Assets(@Serializable(with = PartialListSerializer::class) val assets: PartialList<Asset>)
 
 @Serializable
-internal data class Missions(val missions: List<Mission>)
+internal data class Missions(@Serializable(with = PartialListSerializer::class) val missions: PartialList<Mission>)
 
 @Serializable
 internal data class AssetTypes(@SerialName("asset_types") val types: List<AssetType>)
 
 @Serializable
-internal data class MissionAssets(val assets: List<MissionAsset>)
+internal data class MissionAssets(@Serializable(with = PartialListSerializer::class) val assets: PartialList<MissionAsset>)
 
 @Serializable
 internal data class MissionStatusValues(val values: List<MissionAssetStatusValue>)
