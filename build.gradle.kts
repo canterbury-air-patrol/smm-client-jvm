@@ -15,7 +15,11 @@ version = providers.gradleProperty("releaseVersion").getOrElse("0.1.0-SNAPSHOT")
 repositories { mavenCentral() }
 
 kotlin {
-    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Compile against the Java 17 API whichever JDK runs the build. Newer ones add methods to List.
+        freeCompilerArgs.add("-Xjdk-release=17")
+    }
     // Run updateKotlinAbi and review the api directory after an intended API change.
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
     abiValidation {
@@ -69,6 +73,8 @@ mavenPublishing {
         }
     }
 }
+
+tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
 
 tasks.test {
     exclude("**/SmmIntegrationTest.class")
