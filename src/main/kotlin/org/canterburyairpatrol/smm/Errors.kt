@@ -1,5 +1,7 @@
 package org.canterburyairpatrol.smm
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -32,8 +34,9 @@ class SessionExpiredException : SmmHttpException(302, reason = "Sign in again")
 class LoginException : IOException("SMM login did not establish a session")
 class InvalidResponseException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
+/** Large layers and tracks take a while to read, so keep that work off the caller's thread. */
 internal suspend fun <T> request(block: suspend () -> T): T = try {
-    block()
+    withContext(Dispatchers.Default) { block() }
 } catch (e: HttpException) {
     throw e.response()?.failure() ?: SmmHttpException(e.code())
 } catch (e: SerializationException) {
