@@ -16,4 +16,5 @@ updates:
       retrofit:
         patterns: ['com.squareup.retrofit2:*']
       kotlin:
-        patterns: ['org.jetbrains.kotlin.*', 'org.jetbrains.kotlin:*']
+        # The kotlin("...") shorthand in the build script is reported without its prefix.
+        patterns: ['jvm', 'plugin.serialization', 'org.jetbrains.kotlin.*', 'org.jetbrains.kotlin:*']
