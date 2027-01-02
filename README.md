@@ -45,8 +45,9 @@ suspend fun track(url: String, username: String, password: String, assetId: Long
     val details = client.assets.get(assetId)
     val assignment = client.assets.mission(assetId)
     val position = Position(-43.5, 172.6, altitude = 35.0, heading = 270, fix = 3)
-    val command = client.assets.reportPosition(assetId, position)
-    println(command?.actionText)
+    val report = client.assets.reportPosition(assetId, position)
+    if (!report.recorded) println("Not on a mission, so this position was not stored")
+    println(report.command?.actionText)
 }
 ```
 
@@ -184,7 +185,7 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Use the final HTTPS base URL, including any deployment path. Plain HTTP is accepted only for local development, on `localhost`, `127.0.0.1`, `[::1]` and the Android emulator's host alias `10.0.2.2`. Redirects are never followed.
 - Login uses Django's CSRF and session cookies. A rejected login raises `LoginException`. HTTP failures raise `SmmHttpException` with a `status`, and the server's `code`, `reason` and field `errors` when supplied. An expired session raises its subclass `SessionExpiredException`. Sign in again to continue. Handle other I/O failures as `IOException`.
 - Token authentication is checked on the first request. Token permissions and mission assignments are controlled by SMM.
-- A null result from asset position reporting means no command was returned. An unassigned asset can receive `Continue` without the position being stored.
+- SMM discards positions from an asset that is not on a mission. Check `recorded` on the result of `assets.reportPosition` and warn the operator when it is false. Its `command` is null when the asset has none.
 - Only the library constructs response models, so later versions can add fields without breaking compiled callers.
 - Response timestamps are `java.time.Instant` values. Map features expose theirs as `createdAt`.
 - Asset mission context includes current and queued search IDs.

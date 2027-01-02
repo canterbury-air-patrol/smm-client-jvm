@@ -90,14 +90,15 @@ class SmmClientTest {
     @Test fun positionHandlesCommandsAndUnassignedAssets() = runBlocking {
         reply("Continue")
         reply("""{"action":"G","latitude":-43.3,"longitude":171.5}""")
-        assertNull(client.assets.reportPosition(42, position))
+        assertEquals(PositionReport(recorded = false, command = null), client.assets.reportPosition(42, position))
         val report = server.takeRequest()
         assertEquals("/smm/data/assets/42/position/add/", report.url.encodedPath)
         assertEquals("lat=-43.5&lon=172.6&alt=35.5&heading=270&fix=3", report.body!!.utf8())
-        assertEquals(-43.3, client.assets.reportPosition(42, position)!!.latitude)
+        assertEquals(-43.3, client.assets.reportPosition(42, position).command!!.latitude)
         server.takeRequest()
-        reply("Continue")
-        client.assets.reportPosition(42, Position(-43.5, 172.6, heading = 0))
+        reply("{}")
+        val stored = client.assets.reportPosition(42, Position(-43.5, 172.6, heading = 0))
+        assertEquals(PositionReport(recorded = true, command = null), stored)
         assertEquals("lat=-43.5&lon=172.6&heading=0", server.takeRequest().body!!.utf8())
     }
 
@@ -247,8 +248,6 @@ class SmmClientTest {
         reply("""{"command":{}}""")
         assertNull(client.assets.command(7))
         assertNull(client.assets.command(7))
-        server.enqueue(MockResponse.Builder().code(204).build())
-        assertNull(client.assets.reportPosition(7, position))
     }
 
     @Test fun readsTimestampsWithOffsets() {
@@ -284,6 +283,8 @@ class SmmClientTest {
         }
         server.enqueue(MockResponse.Builder().code(204).build())
         assertThrows(InvalidResponseException::class.java) { runBlocking { client.assets.get(1) } }
+        server.enqueue(MockResponse.Builder().code(204).build())
+        assertThrows(InvalidResponseException::class.java) { runBlocking { client.assets.reportPosition(7, position) } }
     }
 
     @Test fun listsMissionsAndAssignmentStatuses() = runBlocking {

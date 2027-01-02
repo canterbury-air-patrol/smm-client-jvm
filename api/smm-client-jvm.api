@@ -654,6 +654,16 @@ public final class org/canterburyairpatrol/smm/Position {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class org/canterburyairpatrol/smm/PositionReport {
+	public final fun component1 ()Z
+	public final fun component2 ()Lorg/canterburyairpatrol/smm/AssetCommand;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCommand ()Lorg/canterburyairpatrol/smm/AssetCommand;
+	public final fun getRecorded ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class org/canterburyairpatrol/smm/RejectedFeature {
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
