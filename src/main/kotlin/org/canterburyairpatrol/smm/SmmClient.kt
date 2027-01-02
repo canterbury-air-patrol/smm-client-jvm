@@ -16,7 +16,11 @@ import java.net.CookieManager
  * Close the client when it is no longer needed. Idle connection threads can otherwise keep a JVM
  * running for about a minute. Calls already started are allowed to finish and later ones fail.
  */
-class SmmClient private constructor(private val service: Service, private val source: HttpSource) : AutoCloseable {
+class SmmClient private constructor(
+    private val service: Service,
+    private val source: HttpSource,
+    private val cookies: CookieManager? = null,
+) : AutoCloseable {
     val assets = AssetOperations(service)
     val missions = MissionOperations(service)
     val searches = SearchOperations(service)
@@ -77,20 +81,39 @@ class SmmClient private constructor(private val service: Service, private val so
             return SmmClient(service(url, null, token, source), source)
         }
 
+        /**
+         * Continue a [session] saved from an earlier client, without signing in again. An expired session
+         * is reported by the first request. See [withToken] for the use of [http].
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun withSession(url: String, session: SmmSession, http: OkHttpClient? = null): SmmClient {
+            val source = HttpSource(http)
+            val cookies = CookieManager()
+            val service = service(url, cookies, null, source)
+            val root = url.toHttpUrl()
+            val attributes = if (root.isHttps) "; Path=/; Secure" else "; Path=/"
+            val values = listOf("sessionid=${session.id}$attributes", "csrftoken=${session.csrfToken}$attributes")
+            cookies.put(root.toUri(), mapOf("Set-Cookie" to values))
+            return SmmClient(service, source, cookies)
+        }
+
         /** See [withToken] for the use of [http]. */
         @JvmSynthetic
         suspend fun login(url: String, username: String, password: String, http: OkHttpClient? = null): SmmClient {
             val source = HttpSource(http)
+            val cookies = CookieManager()
             var client: SmmClient? = null
             try {
-                return SmmClient(signIn(url, username, password, source), source).also { client = it }
+                return SmmClient(signIn(url, username, password, source, cookies), source, cookies).also { client = it }
             } finally {
                 if (client == null) source.close()
             }
         }
 
-        private suspend fun signIn(url: String, username: String, password: String, source: HttpSource) = request {
-            val cookies = CookieManager()
+        private suspend fun signIn(
+            url: String, username: String, password: String, source: HttpSource, cookies: CookieManager,
+        ) = request {
             val service = service(url, cookies, null, source)
             service.loginPage()
             val initialSession = cookies.cookieStore.cookies.firstOrNull { it.name == "sessionid" }?.value
@@ -109,6 +132,32 @@ class SmmClient private constructor(private val service: Service, private val so
         fun loginAsync(url: String, username: String, password: String, http: OkHttpClient? = null) =
             asyncCall { login(url, username, password, http) }
     }
+
+    /** The current session, to save and restore with [withSession]. Null for tokens and after [logout]. */
+    val session: SmmSession?
+        get() {
+            val values = cookies?.cookieStore?.cookies.orEmpty().associate { it.name to it.value }
+            val id = values["sessionid"]
+            val csrf = values["csrftoken"]
+            return if (id.isNullOrEmpty() || csrf.isNullOrEmpty()) null else SmmSession(id, csrf)
+        }
+
+    /**
+     * End the session on the server, so that its cookies can no longer be used. Call [close] as well
+     * when finished with the client. Tokens have no session and must be revoked in SMM.
+     */
+    @JvmSynthetic
+    suspend fun logout() = request {
+        val jar = checkNotNull(cookies) { "A token has no session to log out" }
+        val response = service.logout()
+        // SMM shows a page, or redirects when one is configured.
+        if (response.code() >= 400) throw response.failure()
+        response.errorBody()?.close()
+        jar.cookieStore.removeAll()
+        Unit
+    }
+
+    fun logoutAsync() = asyncAction { logout() }
 
     /** Release threads and idle connections, unless the caller supplied the HTTP client. */
     override fun close() = source.close()

@@ -104,6 +104,38 @@ class SmmClientTest {
         assertEquals("lat=-43.5&lon=172.6&heading=0", server.takeRequest().body!!.utf8())
     }
 
+    @Test fun savesRestoresAndEndsSession() {
+        server.enqueue(MockResponse.Builder().addHeader("Set-Cookie", "csrftoken=first; Path=/").build())
+        server.enqueue(
+            MockResponse.Builder().code(302).addHeader("Set-Cookie", "csrftoken=second; Path=/")
+                .addHeader("Set-Cookie", "sessionid=abc; Path=/").build(),
+        )
+        val saved = runBlocking { SmmClient.login(base, "a", "b") }.use { it.session!! }
+        assertEquals("abc" to "second", saved.id to saved.csrfToken)
+        assertFalse("abc" in saved.toString())
+        repeat(2) { server.takeRequest() }
+
+        val restored = SmmClient.withSession(base, saved)
+        server.enqueue(MockResponse.Builder().code(500).build())
+        assertThrows(SmmHttpException::class.java) { runBlocking { restored.logout() } }
+        assertNotNull(restored.session)
+        server.takeRequest()
+        reply("<html>Logged out</html>")
+        runBlocking { restored.logout() }
+        val logout = server.takeRequest()
+        assertEquals("POST", logout.method)
+        assertEquals("/smm/accounts/logout/", logout.target)
+        assertEquals("second", logout.headers["X-CSRFToken"])
+        assertEquals(setOf("sessionid=abc", "csrftoken=second"), logout.headers["Cookie"]!!.split("; ").toSet())
+        assertNull(restored.session)
+
+        assertNull(client.session)
+        assertThrows(IllegalStateException::class.java) { runBlocking { client.logout() } }
+        for (value in listOf("", "a;b", "a\r\nb")) {
+            assertThrows(IllegalArgumentException::class.java) { SmmSession(value, "csrf") }
+        }
+    }
+
     @Test fun retriesOnlyReadsOnConnectionsClosedByServer() {
         fun replyThenHangUp() =
             server.enqueue(MockResponse.Builder().body("""{"assets":[]}""").onResponseEnd(SocketEffect.ShutdownConnection).build())

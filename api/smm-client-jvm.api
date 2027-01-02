@@ -780,11 +780,16 @@ public final class org/canterburyairpatrol/smm/SmmClient : java/lang/AutoCloseab
 	public final fun getMaps ()Lorg/canterburyairpatrol/smm/MissionMaps;
 	public final fun getMissions ()Lorg/canterburyairpatrol/smm/MissionOperations;
 	public final fun getSearches ()Lorg/canterburyairpatrol/smm/SearchOperations;
+	public final fun getSession ()Lorg/canterburyairpatrol/smm/SmmSession;
 	public final fun getTimeline ()Lorg/canterburyairpatrol/smm/TimelineOperations;
 	public static final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
 	public static final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Ljava/util/concurrent/CompletableFuture;
+	public final synthetic fun logout (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun logoutAsync ()Ljava/util/concurrent/CompletableFuture;
 	public final synthetic fun tokenInfo (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun tokenInfoAsync ()Ljava/util/concurrent/CompletableFuture;
+	public static final fun withSession (Ljava/lang/String;Lorg/canterburyairpatrol/smm/SmmSession;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public static final fun withSession (Ljava/lang/String;Lorg/canterburyairpatrol/smm/SmmSession;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
 	public static final fun withToken (Ljava/lang/String;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/SmmClient;
 	public static final fun withToken (Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
 }
@@ -795,6 +800,9 @@ public final class org/canterburyairpatrol/smm/SmmClient$Companion {
 	public final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
 	public final fun loginAsync (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Ljava/util/concurrent/CompletableFuture;
 	public static synthetic fun loginAsync$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun withSession (Ljava/lang/String;Lorg/canterburyairpatrol/smm/SmmSession;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public final fun withSession (Ljava/lang/String;Lorg/canterburyairpatrol/smm/SmmSession;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
+	public static synthetic fun withSession$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Lorg/canterburyairpatrol/smm/SmmSession;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Lorg/canterburyairpatrol/smm/SmmClient;
 	public final fun withToken (Ljava/lang/String;Ljava/lang/String;)Lorg/canterburyairpatrol/smm/SmmClient;
 	public final fun withToken (Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;)Lorg/canterburyairpatrol/smm/SmmClient;
 	public static synthetic fun withToken$default (Lorg/canterburyairpatrol/smm/SmmClient$Companion;Ljava/lang/String;Ljava/lang/String;Lokhttp3/OkHttpClient;ILjava/lang/Object;)Lorg/canterburyairpatrol/smm/SmmClient;
@@ -810,6 +818,13 @@ public class org/canterburyairpatrol/smm/SmmHttpException : java/io/IOException 
 	public final fun getErrors ()Ljava/util/Map;
 	public final fun getReason ()Ljava/lang/String;
 	public final fun getStatus ()I
+}
+
+public final class org/canterburyairpatrol/smm/SmmSession {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCsrfToken ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class org/canterburyairpatrol/smm/TimelineEntry {

@@ -55,6 +55,18 @@ Use `missions.reportUserPosition(missionId, username, position)` for the signed-
 
 Operations are grouped as `client.assets`, `client.missions`, `client.searches`, `client.timeline` and `client.maps`. Java callers use `client.getAssets()` and so on.
 
+### Sessions
+
+A session stays valid on the server after `close()`. Call `logout()` to end it. To keep a user signed in between runs, save `client.session` and restore it with `withSession`. Anyone holding the session has the user's access, so store it as carefully as a password.
+
+```kotlin
+val saved = client.session // Null for a token client.
+// In a later run:
+val client = SmmClient.withSession(url, SmmSession(savedId, savedCsrfToken))
+```
+
+An expired session raises `SessionExpiredException` on the first request.
+
 ### Lifecycle and HTTP settings
 
 `SmmClient` is `AutoCloseable`. Call `close()` when finished with it, or wrap it in `use`. Idle connection threads can otherwise keep a command-line program running for about a minute.
