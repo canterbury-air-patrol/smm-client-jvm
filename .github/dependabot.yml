@@ -9,3 +9,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # These are released together and should not be mixed.
+      okhttp:
+        patterns: ['com.squareup.okhttp3:*']
+      retrofit:
+        patterns: ['com.squareup.retrofit2:*']
+      kotlin:
+        patterns: ['org.jetbrains.kotlin.*', 'org.jetbrains.kotlin:*']
