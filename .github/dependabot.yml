@@ -18,3 +18,14 @@ updates:
       kotlin:
         # The kotlin("...") shorthand in the build script is reported without its prefix.
         patterns: ['jvm', 'plugin.serialization', 'org.jetbrains.kotlin.*', 'org.jetbrains.kotlin:*']
+    ignore:
+      # CodeQL cannot analyse Kotlin 2.5 yet: https://github.com/github/codeql/issues/23167
+      # Remove these once it can.
+      - dependency-name: 'jvm'
+        versions: ['>= 2.5.0']
+      - dependency-name: 'plugin.serialization'
+        versions: ['>= 2.5.0']
+      - dependency-name: 'org.jetbrains.kotlin.*'
+        versions: ['>= 2.5.0']
+      - dependency-name: 'org.jetbrains.kotlin:*'
+        versions: ['>= 2.5.0']
