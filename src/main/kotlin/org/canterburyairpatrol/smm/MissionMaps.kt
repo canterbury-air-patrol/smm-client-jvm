@@ -7,6 +7,7 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.await
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
@@ -115,16 +116,19 @@ class MissionMaps internal constructor(private val service: Service) {
 
     private fun imageType(name: String) = URLConnection.guessContentTypeFromName(name)?.toMediaTypeOrNull()
 
-    /** Stream to a caller-owned destination without closing it. */
+    /** Stream to a caller-owned destination without closing it. Cancelling leaves a partial image there. */
     @JvmSynthetic
     suspend fun downloadImage(id: Long, destination: OutputStream, thumbnail: Boolean = false) = request {
         withContext(Dispatchers.IO) {
-            service.image(id, if (thumbnail) "thumbnail" else "full").use { body ->
-                val type = body.contentType()
-                if (type != null && type.type != "image" && type.toString() != "application/octet-stream") {
-                    throw InvalidResponseException("Unexpected image content type")
+            val call = service.image(id, if (thumbnail) "thumbnail" else "full")
+            cancelling(call) {
+                call.await().use { body ->
+                    val type = body.contentType()
+                    if (type != null && type.type != "image" && type.toString() != "application/octet-stream") {
+                        throw InvalidResponseException("Unexpected image content type")
+                    }
+                    body.byteStream().copyTo(destination)
                 }
-                body.byteStream().copyTo(destination)
             }
         }
     }
