@@ -283,10 +283,6 @@ public final class org/canterburyairpatrol/smm/MapFeatures : java/util/List, kot
 	public fun add (Lorg/canterburyairpatrol/smm/MapFeature;)Z
 	public fun addAll (ILjava/util/Collection;)Z
 	public fun addAll (Ljava/util/Collection;)Z
-	public synthetic fun addFirst (Ljava/lang/Object;)V
-	public fun addFirst (Lorg/canterburyairpatrol/smm/MapFeature;)V
-	public synthetic fun addLast (Ljava/lang/Object;)V
-	public fun addLast (Lorg/canterburyairpatrol/smm/MapFeature;)V
 	public fun clear ()V
 	public final fun contains (Ljava/lang/Object;)Z
 	public fun contains (Lorg/canterburyairpatrol/smm/MapFeature;)Z
@@ -309,10 +305,6 @@ public final class org/canterburyairpatrol/smm/MapFeatures : java/util/List, kot
 	public fun remove (I)Lorg/canterburyairpatrol/smm/MapFeature;
 	public fun remove (Ljava/lang/Object;)Z
 	public fun removeAll (Ljava/util/Collection;)Z
-	public synthetic fun removeFirst ()Ljava/lang/Object;
-	public fun removeFirst ()Lorg/canterburyairpatrol/smm/MapFeature;
-	public synthetic fun removeLast ()Ljava/lang/Object;
-	public fun removeLast ()Lorg/canterburyairpatrol/smm/MapFeature;
 	public fun replaceAll (Ljava/util/function/UnaryOperator;)V
 	public fun retainAll (Ljava/util/Collection;)Z
 	public synthetic fun set (ILjava/lang/Object;)Ljava/lang/Object;
