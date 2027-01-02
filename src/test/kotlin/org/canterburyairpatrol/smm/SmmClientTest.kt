@@ -194,6 +194,10 @@ class SmmClientTest {
         shared.dispatcher.executorService.shutdown()
     }
 
+    @Test fun readsResponsesOffTheCallersThread() = runBlocking {
+        assertNotEquals(Thread.currentThread(), request { Thread.currentThread() })
+    }
+
     @Test fun rejectsInsecureRemoteUrl() {
         for (host in listOf("example.org", "localhost.example.org", "10.0.2.3", "192.168.1.5")) {
             assertThrows(IllegalArgumentException::class.java) { SmmClient.withToken("http://$host", "secret") }

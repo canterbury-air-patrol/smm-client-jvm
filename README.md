@@ -32,7 +32,7 @@ The default image is pinned to the tested SMM release digest. Set `SMM_IMAGE` to
 
 ## Kotlin
 
-Call from a coroutine. Reuse the returned client to keep the session cookies.
+Call from a coroutine on any thread, including a UI thread. Reuse the returned client to keep the session cookies.
 
 ```kotlin
 import org.canterburyairpatrol.smm.Position
