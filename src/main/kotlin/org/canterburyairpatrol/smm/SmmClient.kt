@@ -34,7 +34,9 @@ class SmmClient private constructor(
         private fun service(url: String, cookies: CookieManager?, token: String?, source: HttpSource): Service {
             val root = url.toHttpUrl()
             require(root.isHttps || root.host in LOCAL_HOSTS) { "Use HTTPS, except for a server on this computer" }
-            require(root.username.isEmpty() && root.password.isEmpty() && root.query == null && root.fragment == null)
+            require(root.username.isEmpty() && root.password.isEmpty() && root.query == null && root.fragment == null) {
+                "Supply the server URL without credentials, a query or a fragment"
+            }
             val http = source.http.newBuilder()
                 .followRedirects(false)
                 .cookieJar(if (cookies != null) JavaNetCookieJar(cookies) else CookieJar.NO_COOKIES)

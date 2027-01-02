@@ -147,8 +147,9 @@ data class Position @JvmOverloads constructor(
     val fix: Int? = null,
 ) {
     init {
-        require(latitude in -90.0..90.0 && longitude in -180.0..180.0)
-        require(altitude == null || altitude.isFinite())
+        requireCoordinates(latitude, longitude)
+        require(altitude == null || altitude.isFinite()) { "Altitude must be a finite number" }
+        require(heading == null || heading in 0..360) { "Heading must be between 0 and 360 degrees" }
     }
 
     internal fun fields() = buildMap {

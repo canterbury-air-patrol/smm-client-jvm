@@ -102,7 +102,7 @@ class MissionOperations internal constructor(private val service: Service) {
     suspend fun commandAsset(
         missionId: Long, assetId: Long, command: String, reason: String, point: Waypoint? = null,
     ) = request {
-        require(point == null || (point.latitude in -90.0..90.0 && point.longitude in -180.0..180.0))
+        point?.validate()
         service.setAssetCommand(missionId, assetId, command, reason, point?.latitude, point?.longitude)
     }
 
