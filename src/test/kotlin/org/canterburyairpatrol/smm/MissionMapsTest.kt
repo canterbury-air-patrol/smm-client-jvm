@@ -93,7 +93,7 @@ class MissionMapsTest {
         val layer = maps.layer(4, MapLayer.WAYPOINTS)
         assertEquals(listOf(17L, 18L), layer.map { it.id })
         assertEquals(
-            listOf(RejectedFeature(1, "Invalid GeoJSON geometry"), RejectedFeature(2, "Invalid GeoJSON layer geometry")),
+            listOf(RejectedItem(1, "Invalid GeoJSON geometry"), RejectedItem(2, "Invalid GeoJSON layer geometry")),
             layer.rejected,
         )
     }

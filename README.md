@@ -201,12 +201,13 @@ client.tokenInfoAsync().thenAccept(grant -> {
 - Token authentication is checked on the first request. Token permissions and mission assignments are controlled by SMM.
 - SMM discards positions from an asset that is not on a mission. Check `recorded` on the result of `assets.reportPosition` and warn the operator when it is false. Its `command` is null when the asset has none.
 - Only the library constructs response models, so later versions can add fields without breaking compiled callers.
+- Missions, assets, timeline entries and map features are returned as a `PartialList`. If some items cannot be read, the rest are still returned and the failures are listed in `rejected`. Warn the operator when it is not empty. A response with no readable items raises `InvalidResponseException`.
 - Response timestamps are `java.time.Instant` values. Map features expose theirs as `createdAt`.
 - Asset mission context includes current and queued search IDs.
 
 ## Mission maps
 
-Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list. If some features cannot be read, the rest are still returned and the failures are listed in `rejected`. Warn the operator when it is not empty.
+Use `client.maps.layer(missionId, MapLayer.WAYPOINTS)` to fetch all current points of interest. Other layers include `LINES`, `POLYGONS`, `ASSET_POSITIONS`, `USER_POSITIONS`, `SEARCHES_NOT_STARTED`, `SEARCHES_IN_PROGRESS` and `SEARCHES_COMPLETED`. Empty layers return an empty list.
 
 Each `MapFeature` exposes its ID, label, geometry type, ordered waypoints, properties and raw geometry. Use `client.maps.feature(id)` for a single user-drawn feature. Search and position IDs belong to separate resources.
 

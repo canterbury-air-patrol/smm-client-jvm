@@ -55,6 +55,16 @@ class TimelineTest {
         assertEquals("asc", request.url.queryParameter("order"))
     }
 
+    @Test fun keepsReadableEntries() = runBlocking {
+        reply(
+            """{"mission":$mission,"timeline":[{"id":3},
+            {"id":4,"creator":"Lee","timestamp":"$start","event_type_code":"usr","event_type":"User","message":"Hi","can_edit":false}]}""",
+        )
+        val entries = client.timeline.get(5).entries
+        assertEquals(4L, entries.single().id)
+        assertEquals(0, entries.rejected.single().index)
+    }
+
     @Test fun sessionWritesUseCsrfAndPartialUpdates() = runBlocking {
         server.enqueue(MockResponse.Builder().addHeader("Set-Cookie", "csrftoken=a; Path=/").build())
         server.enqueue(MockResponse.Builder().code(302).addHeader("Set-Cookie", "sessionid=b; Path=/").build())
