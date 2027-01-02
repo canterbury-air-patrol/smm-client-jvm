@@ -39,7 +39,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     constraints {
-        add("ktlint", "ch.qos.logback:logback-classic:1.5.38") {
+        add("ktlint", "ch.qos.logback:logback-classic:1.6.10") {
             because("ktlint 1.5.0 selects a release with known vulnerabilities")
         }
     }
