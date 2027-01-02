@@ -33,7 +33,6 @@ class SmmClient private constructor(private val service: Service, private val ow
             require(root.username.isEmpty() && root.password.isEmpty() && root.query == null && root.fragment == null)
             val http = base.newBuilder()
                 .followRedirects(false)
-                .retryOnConnectionFailure(false)
                 .cookieJar(if (cookies != null) JavaNetCookieJar(cookies) else CookieJar.NO_COOKIES)
             http.addInterceptor { chain ->
                 val original = chain.request()
@@ -51,9 +50,13 @@ class SmmClient private constructor(private val service: Service, private val ow
                 }
                 chain.proceed(builder.build())
             }
+            // A server may close an idle connection just before it is reused. Repeating a read is
+            // harmless, but a write may already have been carried out.
+            val reads = http.build()
+            val writes = http.retryOnConnectionFailure(false).build()
             return Retrofit.Builder()
                 .baseUrl(root.toString().trimEnd('/') + "/")
-                .client(http.build())
+                .callFactory { (if (it.method == "GET") reads else writes).newCall(it) }
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build().create(Service::class.java)
         }
@@ -65,8 +68,8 @@ class SmmClient private constructor(private val service: Service, private val ow
 
         /**
          * Supply [http] to set timeouts, trust a private certificate authority or share connections.
-         * The caller remains responsible for closing it. Its cookies are not used, and redirects and
-         * connection retries are always disabled.
+         * The caller remains responsible for closing it. Its cookies are not used, redirects are never
+         * followed and requests that change data are never retried.
          */
         @JvmStatic
         @JvmOverloads

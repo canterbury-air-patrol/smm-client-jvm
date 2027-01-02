@@ -59,7 +59,9 @@ Operations are grouped as `client.assets`, `client.missions`, `client.searches`,
 
 `SmmClient` is `AutoCloseable`. Call `close()` when finished with it, or wrap it in `use`. Idle connection threads can otherwise keep a command-line program running for about a minute.
 
-Pass your own `OkHttpClient` to set timeouts, trust a private certificate authority, add logging or share connections between clients. You remain responsible for shutting it down. Redirects and connection retries stay disabled and its cookies are ignored.
+Pass your own `OkHttpClient` to set timeouts, trust a private certificate authority, add logging or share connections between clients. You remain responsible for shutting it down. Redirects stay disabled and its cookies are ignored.
+
+Reads are retried when a connection fails, for example because the server closed it while idle. Requests that change data are sent at most once, so check the current state before repeating one that failed.
 
 ```kotlin
 val http = OkHttpClient.Builder().callTimeout(Duration.ofSeconds(20)).build()

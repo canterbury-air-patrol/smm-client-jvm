@@ -3,6 +3,7 @@ package org.canterburyairpatrol.smm
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -100,6 +101,21 @@ class SmmClientTest {
         val stored = client.assets.reportPosition(42, Position(-43.5, 172.6, heading = 0))
         assertEquals(PositionReport(recorded = true, command = null), stored)
         assertEquals("lat=-43.5&lon=172.6&heading=0", server.takeRequest().body!!.utf8())
+    }
+
+    @Test fun retriesOnlyReadsOnConnectionsClosedByServer() {
+        fun replyThenHangUp() =
+            server.enqueue(MockResponse.Builder().body("""{"assets":[]}""").onResponseEnd(SocketEffect.ShutdownConnection).build())
+        replyThenHangUp()
+        runBlocking { client.assets.list() }
+        Thread.sleep(200)
+        replyThenHangUp()
+        runBlocking { client.assets.list() }
+        assertEquals(2, server.requestCount)
+        Thread.sleep(200)
+        reply("Okay")
+        assertThrows(IOException::class.java) { runBlocking { client.assets.setStatus(7, 3, "") } }
+        assertEquals(2, server.requestCount)
     }
 
     @Test fun closeReleasesOnlyItsOwnHttpClient() {
