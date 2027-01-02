@@ -266,6 +266,8 @@ class SmmClientTest {
     }
 
     @Test fun preservesNestedGeometryAndRejectsMalformedCoordinates() {
+        val point = parseSearch(feature("Point", "[172,-43.5,300]"), 31)!!
+        assertEquals(listOf(172.0, -43.5, 300.0), point.rawGeometry["coordinates"])
         val ring = "[[1,2],[2,3],[3,4],[1.0,2]]"
         val polygon = parseSearch(feature("MultiPolygon", "[[$ring],[$ring]]"), 31)!!
         assertEquals(8, polygon.waypoints.size)

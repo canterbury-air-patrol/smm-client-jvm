@@ -176,7 +176,7 @@ if (offer != null) {
 
 - Offer distance, length and sweep width are in metres when supplied. Discovery returns null for no suitable search (including HTTP 404).
 - Use `searches.get(id)` to reload a search. Asset tokens may need to begin it first. Empty feature collections and unavailable assignments return null.
-- Waypoints are in GeoJSON traversal order with named latitude and longitude fields. Use `rawGeometry` for altitude, separate lines and polygon rings. The first feature's metadata is in `properties`.
+- Waypoints are in GeoJSON traversal order with named latitude and longitude fields. Use `rawGeometry` for altitude, separate lines and polygon rings. Its numbers are always `Double`. The first feature's metadata is in `properties`.
 - With queue permissions, use `searches.queue(id, assetId)` for one asset or `searches.queue(id)` for its type.
 
 ## Java
